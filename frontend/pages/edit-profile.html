@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>Edit Profile - LandChain</title>
+    <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css"/>
+    <link rel="stylesheet" as="style" onload="this.rel='stylesheet'" href="https://fonts.googleapis.com/css2?display=swap&family=Manrope:wght@400;500;700;800&family=Noto+Sans:wght@400;500;700;900"/>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  </head>
+  <body style="font-family: Manrope, 'Noto Sans', sans-serif;" class="bg-white min-h-screen">
+    <div class="relative flex size-full min-h-screen flex-col bg-white group/design-root overflow-x-hidden">
+      <div class="layout-container flex h-full grow flex-col">
+        <!-- Header -->
+        <header class="flex items-center justify-between whitespace-nowrap border-b border-solid border-b-[#f1f4f1] px-10 py-3">
+          <div class="flex items-center gap-4 text-[#131712]">
+            <div class="size-4">
+              <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path fill-rule="evenodd" clip-rule="evenodd" d="M24 4H42V17.3333V30.6667H24V44H6V30.6667V17.3333H24V4Z" fill="currentColor"></path>
+              </svg>
+            </div>
+            <h2 class="text-[#131712] text-lg font-bold leading-tight tracking-[-0.015em]">LandChain</h2>
+          </div>
+          <div class="flex flex-1 justify-end gap-8">
+            <div class="flex items-center gap-9">
+              <a class="text-[#131712] text-sm font-medium leading-normal" href="/pages/user-dashboard.html">Dashboard</a>
+              <a class="text-[#131712] text-sm font-medium leading-normal" href="/pages/reg.html">Register Land</a>
+              <a class="text-[#131712] text-sm font-medium leading-normal" href="/pages/trans.html">Transactions</a>
+              <a class="text-[#131712] text-sm font-medium leading-normal" href="/pages/verify.html">Verify Land Title</a>
+              <a class="text-[#131712] text-sm font-medium leading-normal" href="/pages/support.html">Support</a>
+            </div>
+            <div class="bg-[#f1f4f1] rounded-full size-10 flex items-center justify-center">
+              <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="currentColor" viewBox="0 0 24 24" class="text-[#6d8566]">
+                <path d="M12 12c2.761 0 5-2.239 5-5s-2.239-5-5-5-5 2.239-5 5 2.239 5 5 5zm0 2c-3.314 0-10 1.657-10 5v3h20v-3c0-3.343-6.686-5-10-5z"/>
+              </svg>
+            </div>
+          </div>
+        </header>
+        <!-- Main Content -->
+        <div class="px-40 flex flex-1 justify-center py-5">
+          <div class="layout-content-container flex flex-col w-[512px] max-w-[512px] py-5 max-w-[960px] flex-1">
+            <div class="flex flex-wrap justify-between gap-3 p-4">
+              <p class="text-[#131712] tracking-light text-[32px] font-bold leading-tight min-w-72">Edit Profile</p>
+            </div>
+            <form id="editProfileForm" class="bg-white rounded-xl shadow p-8 flex flex-col gap-6" onsubmit="saveProfile(event)">
+              <div class="flex flex-col items-center gap-4">
+              </div>
+              <label class="text-[#131712] font-medium">
+                Full Name
+                <input type="text" id="fullname" name="fullname" required class="mt-1 block w-full rounded-md border border-[#dee4dc] px-3 py-2 focus:border-[#53d22c] focus:outline-none"/>
+              </label>
+              <label class="text-[#131712] font-medium">
+                Email
+                <input type="email" id="email" name="email" required class="mt-1 block w-full rounded-md border border-[#dee4dc] px-3 py-2 focus:border-[#53d22c] focus:outline-none"/>
+              </label>
+              <label class="text-[#131712] font-medium">
+                Phone Number
+                <input type="tel" id="phone" name="phone" pattern="[0-9+\-\s]+" class="mt-1 block w-full rounded-md border border-[#dee4dc] px-3 py-2 focus:border-[#53d22c] focus:outline-none"/>
+              </label>
+              <label class="text-[#131712] font-medium">
+                Address
+                <input type="text" id="address" name="address" class="mt-1 block w-full rounded-md border border-[#dee4dc] px-3 py-2 focus:border-[#53d22c] focus:outline-none"/>
+              </label>
+              <label class="text-[#131712] font-medium">
+                Change Password
+                <input type="password" id="password" name="password" placeholder="Leave blank to keep current" class="mt-1 block w-full rounded-md border border-[#dee4dc] px-3 py-2 focus:border-[#53d22c] focus:outline-none"/>
+              </label>
+              <div class="flex py-3 justify-end">
+                <button type="submit" class="flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-full h-12 px-5 bg-[#53d22c] text-[#131712] text-base font-bold leading-normal tracking-[0.015em]">
+                  <span class="truncate">Save Changes</span>
+                </button>
+              </div>
+            </form>
+            <div id="profileNotification" class="mt-2 text-center text-green-700 font-semibold"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const user = JSON.parse(sessionStorage.getItem('landchainUser'));
+            if (!user) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            document.getElementById('fullname').value = `${user.profile.firstName} ${user.profile.lastName}`;
+            document.getElementById('email').value = user.email;
+            document.getElementById('phone').value = user.profile.phone;
+            document.getElementById('address').value = user.profile.address;
+        });
+
+        async function saveProfile(e) {
+            e.preventDefault();
+            const user = JSON.parse(sessionStorage.getItem('landchainUser'));
+            const fullname = document.getElementById('fullname').value.trim();
+            const nameParts = fullname.split(' ');
+            const firstName = nameParts[0];
+            const lastName = nameParts.slice(1).join(' ');
+
+            const updatedData = {
+                email: document.getElementById('email').value.trim(),
+                profile: {
+                    firstName,
+                    lastName,
+                    phone: document.getElementById('phone').value.trim(),
+                    address: document.getElementById('address').value.trim()
+                }
+            };
+
+            const password = document.getElementById('password').value;
+            if (password) {
+                updatedData.password = password;
+            }
+
+            try {
+                const response = await fetch(`/api/users/${user.id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(updatedData)
+                });
+
+                if (response.ok) {
+                    const updatedUser = await response.json();
+                    sessionStorage.setItem('landchainUser', JSON.stringify(updatedUser));
+                    showNotification('Profile updated successfully!', true);
+                    setTimeout(() => window.location.href = 'userProfile.html', 1500);
+                } else {
+                    const result = await response.json();
+                    showNotification(result.message || 'Failed to update profile.', false);
+                }
+            } catch (error) {
+                console.error('Profile update error:', error);
+                showNotification('An error occurred.', false);
+            }
+        }
+
+        function showNotification(message, success) {
+            const notification = document.getElementById('profileNotification');
+            notification.textContent = message;
+            notification.className = 'mt-2 text-center font-semibold ' + (success ? 'text-green-700' : 'text-red-600');
+            setTimeout(() => notification.textContent = '', 4000);
+        }
+    </script>
+  </body>
+</html>

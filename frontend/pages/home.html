@@ -1,0 +1,155 @@
+<html>
+  <head>
+    <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="" />
+    <link
+      rel="stylesheet"
+      as="style"
+      onload="this.rel='stylesheet'"
+      href="https://fonts.googleapis.com/css2?display=swap&amp;family=Manrope%3Awght%40400%3B500%3B700%3B800&amp;family=Noto+Sans%3Awght%40400%3B500%3B700%3B900"
+    />
+
+    <title>LandChain</title>
+    <link rel="icon" type="image/x-icon" href="data:image/x-icon;base64," />
+    <link rel="stylesheet" href="../css/landchain-ui.css" />
+
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script src="../js/script.js"></script>
+  </head>
+  <body>
+    <div class="relative flex size-full min-h-screen flex-col bg-white group/design-root overflow-x-hidden" style='font-family: Manrope, "Noto Sans", sans-serif;'>
+      <div class="layout-container flex h-full grow flex-col">
+        <header class="w-full py-5 px-6 bg-white shadow">
+          <div class="flex items-center justify-between">
+            <!-- Logo at far left -->
+            <div class="flex items-center gap-3">
+              <div class="size-8 text-[#53d22c]">
+                <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path fill-rule="evenodd" clip-rule="evenodd" d="M24 4H42V17.3333V30.6667H24V44H6V30.6667V17.3333H24V4Z" fill="currentColor"></path>
+                </svg>
+              </div>
+              <span class="text-2xl font-extrabold text-[#131712] tracking-tight">LandChain</span>
+            </div>
+            
+            <!-- Navigation links centered -->
+            <div class="absolute left-1/2 transform -translate-x-1/2">
+              <div class="flex items-center space-x-8">
+                <a class="text-[#131712] text-base font-semibold leading-normal hover:text-[#53d22c] transition-colors" href="/pages/about.html">About</a>
+                <a class="text-[#131712] text-base font-semibold leading-normal hover:text-[#53d22c] transition-colors" href="/pages/services.html">Services</a>
+                <a class="text-[#131712] text-base font-semibold leading-normal hover:text-[#53d22c] transition-colors" href="/pages/contact.html">Contact</a>
+              </div>
+            </div>
+            
+            <!-- Empty div for balance -->
+            <div></div>
+          </div>
+        </header>
+        <div class="px-40 flex flex-1 justify-center py-5">
+          <div class="layout-content-container flex flex-col max-w-[960px] flex-1">
+            <div class="@container">
+              <div class="@[480px]:p-4">
+                <div
+                  class="flex min-h-[480px] flex-col gap-6 bg-cover bg-center bg-no-repeat @[480px]:gap-8 @[480px]:rounded-xl items-center justify-center p-4"
+                  style='background-image: linear-gradient(rgba(0, 0, 0, 0.1) 0%, rgba(0, 0, 0, 0.4) 100%), url("https://lh3.googleusercontent.com/aida-public/AB6AXuBe7K5jiZdkGnTcnztydV4IsIO7tNZSKlfL4og-1lnZdjOeN73D3eBxr0QYvJs-ozKOBOtNpukGq-DgAt__r9hDliFhz_GgHZiMFp3d943jp5QyNL20X_XWu1k3AKk6h29IwliIDocStn32qHlDbCP6TO0B_j8R2GQK1d-Jl3RsO9vBQPqpt5IgS_hE2qlwEJ9D7M09GKU4tACU4nJYZlIwuC9vh3V-qA_5Ehu8GVafoQ6oAI2cd9inIU9RVbNSyHevC1_xhqvLen0");'
+                >
+                  <div class="flex flex-col gap-2 text-center">
+                    <h1
+                      class="text-white text-4xl font-black leading-tight tracking-[-0.033em] @[480px]:text-5xl @[480px]:font-black @[480px]:leading-tight @[480px]:tracking-[-0.033em]"
+                    >
+                      Secure Your Land Records with LandChain
+                    </h1>
+                    <h2 class="text-white text-sm font-normal leading-normal @[480px]:text-base @[480px]:font-normal @[480px]:leading-normal">
+                      LandChain leverages blockchain technology to provide a transparent and secure platform for land management. Easily register, search, and manage your land
+                      parcels with confidence.
+                    </h2>
+                  </div>
+                  <div class="flex gap-4 mt-6">
+                    <a href="/pages/register.html" class="btn btn-primary">
+                      Register
+                    </a>
+                    <a href="/pages/login.html" class="btn btn-outline">
+                      Login
+                    </a>
+                  </div>
+              </div>
+            </div>
+            <div class="flex flex-col gap-10 px-4 py-10 @container">
+              <div class="flex flex-col gap-4">
+                <h1
+                  class="text-[#131712] tracking-light text-[32px] font-bold leading-tight @[480px]:text-4xl @[480px]:font-black @[480px]:leading-tight @[480px]:tracking-[-0.033em] max-w-[720px]"
+                >
+                  Key Features
+                </h1>
+                <p class="text-[#131712] text-base font-normal leading-normal max-w-[720px]">
+                  LandChain offers a suite of tools to simplify land management and ensure the integrity of your records.
+                </p>
+              </div>
+              <div class="grid grid-cols-[repeat(auto-fit,minmax(158px,1fr))] gap-3 p-0">
+                <div class="flex flex-1 gap-3 rounded-lg border border-[#dee4dc] bg-white p-4 flex-col">
+                  <div class="text-[#131712]" data-icon="ShieldCheck" data-size="24px" data-weight="regular">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" fill="currentColor" viewBox="0 0 256 256">
+                      <path
+                        d="M208,40H48A16,16,0,0,0,32,56v58.78c0,89.61,75.82,119.34,91,124.39a15.53,15.53,0,0,0,10,0c15.2-5.05,91-34.78,91-124.39V56A16,16,0,0,0,208,40Zm0,74.79c0,78.42-66.35,104.62-80,109.18-13.53-4.51-80-30.69-80-109.18V56H208ZM82.34,141.66a8,8,0,0,1,11.32-11.32L112,148.68l50.34-50.34a8,8,0,0,1,11.32,11.32l-56,56a8,8,0,0,1-11.32,0Z"
+                      ></path>
+                    </svg>
+                  </div>
+                  <div class="flex flex-col gap-1">
+                    <h2 class="text-[#131712] text-base font-bold leading-tight">Secure Registration</h2>
+                    <p class="text-[#6d8566] text-sm font-normal leading-normal">Register your land parcels securely on the blockchain, ensuring immutability and transparency.</p>
+                  </div>
+                </div>
+                <div class="flex flex-1 gap-3 rounded-lg border border-[#dee4dc] bg-white p-4 flex-col">
+                  <div class="text-[#131712]" data-icon="MagnifyingGlass" data-size="24px" data-weight="regular">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" fill="currentColor" viewBox="0 0 256 256">
+                      <path
+                        d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"
+                      ></path>
+                    </svg>
+                  </div>
+                  <div class="flex flex-col gap-1">
+                    <h2 class="text-[#131712] text-base font-bold leading-tight">Parcel Search</h2>
+                    <p class="text-[#6d8566] text-sm font-normal leading-normal">Quickly search for land parcels by ID or address, accessing detailed information and history.</p>
+                  </div>
+                </div>
+                <div class="flex flex-1 gap-3 rounded-lg border border-[#dee4dc] bg-white p-4 flex-col">
+                  <div class="text-[#131712]" data-icon="File" data-size="24px" data-weight="regular">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" fill="currentColor" viewBox="0 0 256 256">
+                      <path
+                        d="M213.66,82.34l-56-56A8,8,0,0,0,152,24H56A16,16,0,0,0,40,40V216a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V88A8,8,0,0,0,213.66,82.34ZM160,51.31,188.69,80H160ZM200,216H56V40h88V88a8,8,0,0,0,8,8h48V216Z"
+                      ></path>
+                    </svg>
+                  </div>
+                  <div class="flex flex-col gap-1">
+                    <h2 class="text-[#131712] text-base font-bold leading-tight">Document Management</h2>
+                    <p class="text-[#6d8566] text-sm font-normal leading-normal">Manage all your land-related documents in one place, with secure access and version control.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Spacer to prevent footer overlap -->
+    <div class="h-8"></div>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white mt-8 relative z-10">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Bottom Footer -->
+        <div class="flex flex-col md:flex-row justify-between items-center">
+          <div class="text-gray-400 text-sm">
+            &copy; 2025 LandChain. All rights reserved.
+          </div>
+          <div class="flex space-x-6 mt-4 md:mt-0">
+            <a href="#" class="text-gray-400 hover:text-[#53d22c] text-sm transition-colors">Privacy Policy</a>
+            <a href="#" class="text-gray-400 hover:text-[#53d22c] text-sm transition-colors">Terms of Service</a>
+            <a href="#" class="text-gray-400 hover:text-[#53d22c] text-sm transition-colors">Cookie Policy</a>
+          </div>
+          <div class="text-gray-400 text-sm mt-4 md:mt-0">
+            Powered by Blockchain Technology
+          </div>
+        </div>
+      </div>
+    </footer>
+    </div>
+  </body>
+</html>

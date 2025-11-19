@@ -1,0 +1,161 @@
+/* Modern, clean, and vibrant LandChain UI styles */
+:root {
+  --primary: #53d22c;
+  --primary-dark: #2e7d32;
+  --accent: #49739c;
+  --danger: #e53e3e;
+  --danger-dark: #c53030;
+  --bg: #f8faf8;
+  --card-bg: #fff;
+  --border: #dee4dc;
+  --shadow: 0 2px 8px rgba(44, 62, 80, 0.07);
+  --radius: 14px;
+  --transition: 0.18s cubic-bezier(.4,0,.2,1);
+}
+
+body {
+  background: var(--bg);
+  color: #131712;
+  font-family: 'Manrope', 'Noto Sans', sans-serif;
+}
+
+.card {
+  background: var(--card-bg);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+  transition: box-shadow var(--transition), transform var(--transition);
+}
+.card:hover {
+  box-shadow: 0 6px 24px rgba(44, 62, 80, 0.13);
+  transform: translateY(-2px) scale(1.01);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 1rem;
+  padding: 0.5rem 1.5rem;
+  border: none;
+  cursor: pointer;
+  transition: background var(--transition), color var(--transition), box-shadow var(--transition);
+  box-shadow: 0 1px 2px rgba(44, 62, 80, 0.04);
+}
+.btn-primary {
+  background: var(--primary);
+  color: #fff;
+}
+.btn-primary:hover, .btn-primary:focus {
+  background: var(--primary-dark);
+}
+.btn-danger {
+  background: var(--danger);
+  color: #fff;
+}
+.btn-danger:hover, .btn-danger:focus {
+  background: var(--danger-dark);
+}
+.btn-outline {
+  background: #fff;
+  color: var(--primary);
+  border: 1.5px solid var(--primary);
+}
+.btn-outline:hover, .btn-outline:focus {
+  background: var(--primary);
+  color: #fff;
+}
+
+.input, select, textarea {
+  border-radius: 8px;
+  border: 1.5px solid var(--border);
+  padding: 0.5rem 1rem;
+  font-size: 1rem;
+  transition: border var(--transition), box-shadow var(--transition);
+}
+.input:focus, select:focus, textarea:focus {
+  border-color: var(--primary);
+  outline: none;
+  box-shadow: 0 0 0 2px #53d22c33;
+}
+
+/* Toast notification */
+#toast {
+  position: fixed;
+  z-index: 9999;
+  left: 50%;
+  bottom: 2.5rem;
+  transform: translateX(-50%);
+  min-width: 220px;
+  max-width: 90vw;
+  background: #fff;
+  color: #131712;
+  border-radius: 8px;
+  box-shadow: 0 4px 24px rgba(44, 62, 80, 0.13);
+  padding: 1rem 2rem;
+  font-weight: 600;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s, bottom 0.3s;
+}
+#toast.show {
+  opacity: 1;
+  pointer-events: auto;
+  bottom: 3.5rem;
+}
+#toast.success { border-left: 6px solid var(--primary); }
+#toast.error { border-left: 6px solid var(--danger); }
+
+/* Modal */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(44,62,80,0.18);
+  z-index: 9998;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.modal {
+  background: #fff;
+  border-radius: var(--radius);
+  box-shadow: 0 8px 32px rgba(44, 62, 80, 0.18);
+  padding: 2rem 2.5rem;
+  max-width: 95vw;
+  min-width: 320px;
+  z-index: 9999;
+  animation: modalIn 0.22s cubic-bezier(.4,0,.2,1);
+}
+@keyframes modalIn {
+  from { opacity: 0; transform: translateY(40px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Utility */
+.text-accent { color: var(--accent); }
+.text-primary { color: var(--primary); }
+.text-danger { color: var(--danger); }
+.bg-primary { background: var(--primary); color: #fff; }
+.bg-accent { background: var(--accent); color: #fff; }
+.bg-danger { background: var(--danger); color: #fff; }
+.shadow { box-shadow: var(--shadow); }
+.rounded { border-radius: var(--radius); }
+
+/* Loader */
+.loader {
+  border: 4px solid #f3f3f3;
+  border-top: 4px solid var(--primary);
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  animation: spin 0.8s linear infinite;
+  margin: 0 auto;
+}
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+} 

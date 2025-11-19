@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Login - LandChain</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&family=Noto+Sans:wght@400;500;700;900&display=swap"
+    />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link rel="stylesheet" href="../css/landchain-ui.css" />
+  </head>
+  <body class="bg-[#f8faf8] min-h-screen flex items-center justify-center" style='font-family: Manrope, "Noto Sans", sans-serif;'>
+    <div class="w-full max-w-md bg-white rounded-xl shadow-lg p-8">
+      <div class="flex items-center gap-3 mb-6 justify-center">
+        <div class="size-6 text-[#53d22c]">
+          <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path fill-rule="evenodd" clip-rule="evenodd" d="M24 4H42V17.3333V30.6667H24V44H6V30.6667V17.3333H24V4Z" fill="currentColor"></path>
+          </svg>
+        </div>
+        <h2 class="text-2xl font-bold text-[#131712]">LandChain</h2>
+      </div>
+      <h3 class="text-xl font-bold text-[#131712] mb-2 text-center">Login to Your Account</h3>
+      <p class="text-sm text-[#6d8566] mb-6 text-center">Access your LandChain dashboard.</p>
+      <form id="loginForm" class="space-y-5">
+        <div>
+          <label class="block text-[#131712] font-medium mb-1" for="email">Email Address</label>
+          <input
+            id="email"
+            name="email"
+            type="email"
+            required
+            placeholder="Enter your email"
+            class="form-input w-full rounded-xl border border-[#dee4dc] h-12 px-4 text-base"
+            autocomplete="username"
+            value=""
+          />
+        </div>
+        <div class="relative">
+          <label class="block text-[#131712] font-medium mb-1" for="password">Password</label>
+          <input
+            id="password"
+            name="password"
+            type="password"
+            required
+            placeholder="Enter your password"
+            class="form-input w-full rounded-xl border border-[#dee4dc] h-12 px-4 text-base pr-12"
+            autocomplete="current-password"
+            value=""
+          />
+        </div>
+        <button
+          type="submit"
+          class="w-full h-12 bg-[#53d22c] text-[#131712] font-bold rounded-full mt-4 hover:bg-[#44b71f] transition"
+        >
+          Login
+        </button>
+      </form>
+      <p class="text-center text-sm text-[#6d8566] mt-6">
+        Don't have an account?
+        <a href="register.html" class="text-[#53d22c] font-medium hover:underline">Register</a>
+      </p>
+      <div id="loginAlert" class="hidden mt-4 text-center text-[#131712] font-medium"></div>
+    </div>
+    <script src="../js/script.js"></script>
+  </body>
+</html>

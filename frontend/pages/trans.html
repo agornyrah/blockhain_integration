@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Transfer Land - LandChain</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&family=Noto+Sans:wght@400;500;700;900&display=swap"
+    />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link rel="stylesheet" href="../css/landchain-ui.css" />
+    <!-- Scripts will be loaded dynamically -->
+  </head>
+  <body class="bg-white min-h-screen" style='font-family: Manrope, "Noto Sans", sans-serif;'>
+    <div class="flex flex-col min-h-screen">
+      <!-- Header -->
+      <header class="w-full py-5 px-6 bg-white shadow z-10">
+        <div class="max-w-7xl mx-auto flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="size-8 text-[#53d22c]">
+              <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path fill-rule="evenodd" clip-rule="evenodd" d="M24 4H42V17.3333V30.6667H24V44H6V30.6667V17.3333H24V4Z" fill="currentColor"></path>
+              </svg>
+            </div>
+            <span class="text-2xl font-extrabold text-[#131712] tracking-tight">LandChain</span>
+          </div>
+          
+          <div class="flex items-center gap-3">
+            <button id="logoutBtn" class="flex items-center gap-2 bg-[#53d22c] hover:bg-[#44b71f] text-white px-4 py-2 rounded-lg font-medium text-sm transition-colors">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a2 2 0 01-2 2H7a2 2 0 01-2-2V7a2 2 0 012-2h4a2 2 0 012 2v1" />
+              </svg>
+              Logout
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Content with Sidebar -->
+      <div class="flex flex-1 overflow-hidden">
+        <!-- Sidebar -->
+        <div class="w-72 bg-white border-r border-gray-200 flex-shrink-0 overflow-y-auto">
+          <div class="h-full p-4">
+            <div class="flex flex-col gap-4">
+              <!-- User Profile -->
+              <div class="flex gap-3 items-center p-4">
+                <div class="bg-[#f1f4f1] rounded-full size-12 flex items-center justify-center">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="currentColor" viewBox="0 0 24 24" class="text-[#6d8566]">
+                    <path d="M12 12c2.761 0 5-2.239 5-5s-2.239-5-5-5-5 2.239-5 5 2.239 5 5 5zm0 2c-3.314 0-10 1.657-10 5v3h20v-3c0-3.343-6.686-5-10-5z"/>
+                  </svg>
+                </div>
+                <div>
+                  <h1 class="text-[#131712] text-base font-medium leading-normal flex items-center">
+                    <span id="userFullName"></span>
+                  </h1>
+                </div>
+              </div>
+
+              <!-- Navigation Links -->
+              <nav class="space-y-1">
+                <a href="user-dashboard.html" class="flex items-center gap-3 px-4 py-3 text-sm font-medium text-gray-700 hover:bg-gray-100 rounded-lg transition-colors">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 24 24" class="text-gray-500">
+                    <path d="M10 20v-6h4v6h5v-8h3L15 21l4-3.99h-3zM9 3L5 6.99h3V14h2V6.99h3L9 3z"/>
+                  </svg>
+                  Dashboard
+                </a>
+                <a href="reg.html" class="flex items-center gap-3 px-4 py-3 text-sm font-medium text-gray-700 hover:bg-gray-100 rounded-lg transition-colors">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 24 24" class="text-gray-500">
+                    <path d="M19 3h-4.18C14.4 1.84 13.3 1 12 1c-1.3 0-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 12h-2v-2h2v2zm0-4h-2V6h2v4z"/>
+                  </svg>
+                  Register Property
+                </a>
+                <a href="verify.html" class="flex items-center gap-3 px-4 py-3 text-sm font-medium text-gray-700 hover:bg-gray-100 rounded-lg transition-colors">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 24 24" class="text-gray-500">
+                    <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/>
+                  </svg>
+                  Verify Certificate
+                </a>
+                <a href="trans.html" class="flex items-center gap-3 px-4 py-3 text-sm font-medium bg-[#f1f4f1] text-[#53d22c] rounded-lg">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 24 24" class="text-[#53d22c]">
+                    <path d="M16 17.01V10h-2v7.01h-3L15 21l4-3.99h-3zM9 3L5 6.99h3V14h2V6.99h3L9 3z"/>
+                  </svg>
+                  Transfer Property
+                </a>
+                <a href="support.html" class="flex items-center gap-3 px-4 py-3 text-sm font-medium text-gray-700 hover:bg-gray-100 rounded-lg transition-colors">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 24 24" class="text-gray-500">
+                    <path d="M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-7 12h-2v-2h2v2zm0-4h-2V6h2v4z"/>
+                  </svg>
+                  Support / Complaints
+                </a>
+                <a href="userProfile.html" class="flex items-center gap-3 px-4 py-3 text-sm font-medium text-gray-700 hover:bg-gray-100 rounded-lg transition-colors">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 24 24" class="text-gray-500">
+                    <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+                  </svg>
+                  User Profile
+                </a>
+              </nav>
+            </div>
+          </div>
+        </div>
+
+        <!-- Main Content Area -->
+        <div class="flex-1 overflow-y-auto bg-gray-50">
+          <div class="max-w-4xl mx-auto p-6">
+            <!-- Page Header -->
+            <div class="mb-8">
+              <h1 class="text-3xl font-bold text-gray-800 mb-2">Transfer Land Ownership</h1>
+              <p class="text-gray-600">Transfer ownership of your registered properties to another user.</p>
+            </div>
+
+            <!-- Wallet Connection Status -->
+            <div id="walletStatus" class="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6" style="display: none;">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                  <div class="flex-shrink-0">
+                    <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+                    </svg>
+                  </div>
+                  <div>
+                    <h3 class="text-sm font-medium text-blue-800">Wallet Connected</h3>
+                    <p class="text-sm text-blue-600">
+                      <span id="connectedAddress">Not connected</span> | 
+                      Balance: <span id="walletBalance">0</span> MATIC
+                    </p>
+                  </div>
+                </div>
+                <button id="disconnectWallet" class="text-blue-600 hover:text-blue-800 text-sm font-medium">
+                  Disconnect
+                </button>
+              </div>
+            </div>
+
+            <!-- Transfer Form -->
+            <div class="bg-white rounded-lg shadow p-8 mb-8">
+              <h2 class="text-2xl font-bold text-gray-800 mb-6">Initiate Transfer</h2>
+              <form id="transferForm" class="space-y-6">
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 mb-2" for="propertySelect">
+                    Select Property to Transfer *
+                  </label>
+                  <select 
+                    id="propertySelect" 
+                    name="propertyId" 
+                    required 
+                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:border-[#53d22c] focus:outline-none focus:ring-2 focus:ring-[#53d22c] focus:ring-opacity-20 bg-white"
+                  >
+                    <option value="">Choose a property...</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 mb-2" for="recipientEmail">
+                    Recipient Email Address *
+                  </label>
+                  <input 
+                    type="email" 
+                    id="recipientEmail" 
+                    name="recipientEmail" 
+                    required 
+                    placeholder="Enter the email address of the new owner"
+                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:border-[#53d22c] focus:outline-none focus:ring-2 focus:ring-[#53d22c] focus:ring-opacity-20"
+                  />
+                </div>
+
+                <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                  <h3 class="text-lg font-semibold text-blue-800 mb-2">Transfer Process</h3>
+                  <ul class="text-sm text-blue-700 space-y-1">
+                    <li>• <strong>Transfer Request:</strong> Submit a transfer request to the new owner</li>
+                    <li>• <strong>Approval Required:</strong> A commissioner must approve the transfer</li>
+                    <li>• <strong>Ownership Update:</strong> Ownership changes after approval</li>
+                    <li>• <strong>Confirmation:</strong> Both parties receive confirmation of the transfer</li>
+                  </ul>
+                </div>
+
+
+                <div class="flex justify-end">
+                  <button 
+                    type="submit" 
+                    id="submitBtn"
+                    class="bg-[#53d22c] text-white px-8 py-3 rounded-lg font-semibold hover:bg-[#44b71f] transition duration-200 focus:outline-none focus:ring-2 focus:ring-[#53d22c] focus:ring-opacity-50"
+                  >
+                    Initiate Transfer
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+      <div class="bg-white p-6 rounded-lg shadow-xl flex flex-col items-center">
+        <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-green-600 mb-4"></div>
+        <p class="text-gray-700">Processing your request...</p>
+      </div>
+    </div>
+    
+    <!-- Toast Container -->
+    <div id="toast" class="fixed top-4 right-4 z-50"></div>
+
+    <!-- Loading Modal -->
+    <div id="loadingModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50" style="display: none;">
+      <div class="bg-white rounded-lg p-6 flex items-center space-x-4">
+        <div class="loader"></div>
+        <span class="text-gray-700">Processing transfer...</span>
+      </div>
+    </div>
+
+    <!-- Transfer Confirmation Modal -->
+    <div id="confirmModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50" style="display: none;">
+      <div class="bg-white rounded-lg p-6 max-w-md w-full mx-4">
+        <h3 class="text-lg font-semibold text-gray-800 mb-4">Confirm Transfer</h3>
+        <div id="transferDetails" class="space-y-3 mb-6">
+          <!-- Transfer details will be populated here -->
+        </div>
+        <div class="flex justify-end space-x-3">
+          <button 
+            id="cancelTransfer" 
+            class="px-4 py-2 text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50"
+          >
+            Cancel
+          </button>
+          <button 
+            id="confirmTransfer" 
+            class="px-4 py-2 bg-[#53d22c] text-white rounded-lg hover:bg-[#44b71f]"
+          >
+            Confirm Transfer
+          </button>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Scripts -->
+    <!-- Load scripts in the correct order -->
+    <script>
+      // Define initializePage function first
+      function initializePage() {
+        console.log('Initializing page...');
+        // This function will be called after all scripts are loaded
+        initializeApp();
+      }
+
+      // Define checkAuthOrRedirect function
+      async function checkAuthOrRedirect() {
+        try {
+          console.log('Checking for existing user session...');
+          
+          // First check sessionStorage (where login stores the user)
+          const sessionUser = sessionStorage.getItem('landchainUser');
+          if (sessionUser) {
+            try {
+              const userData = JSON.parse(sessionUser);
+              console.log('Found user data in session:', userData);
+              
+              // Also store in localStorage for consistency with other pages
+              localStorage.setItem('user', JSON.stringify(userData));
+              
+              // Validate the user data
+              if (userData && (userData.username || userData.email)) {
+                return userData;
+              }
+              console.warn('Invalid user data in session');
+            } catch (e) {
+              console.error('Error parsing session user data:', e);
+            }
+          }
+          
+          // Fallback to check localStorage (for backward compatibility)
+          const storedUser = localStorage.getItem('user');
+          if (storedUser) {
+            try {
+              const userData = JSON.parse(storedUser);
+              console.log('Found user data in localStorage:', userData);
+              
+              // Validate the user data
+              if (userData && (userData.username || userData.email)) {
+                return userData;
+              }
+              console.warn('Invalid user data in localStorage');
+            } catch (e) {
+              console.error('Error parsing stored user data:', e);
+            }
+          }
+          
+          // If we're on the login page, don't redirect
+          if (window.location.pathname.endsWith('login.html')) {
+            console.log('On login page, no redirect needed');
+            return null;
+          }
+          
+          // No valid session found, redirect to login
+          console.warn('No valid session found, redirecting to login');
+          window.location.href = 'login.html';
+          return null;
+          
+        } catch (error) {
+          console.error('Error during authentication check:', error);
+          
+          // If we're not on the login page, redirect there
+          if (!window.location.pathname.endsWith('login.html')) {
+            window.location.href = 'login.html';
+          }
+          return null;
+        }
+      }
+
+      // Create a promise-based script loader
+      function loadScriptAsync(src) {
+        return new Promise((resolve, reject) => {
+          const script = document.createElement('script');
+          script.src = src;
+          script.onload = () => {
+            console.log(`Loaded: ${src}`);
+            resolve();
+          };
+          document.head.appendChild(script);
+        });
+      }
+      
+      // Helper function to format user's display name
+      function formatUserName(user) {
+        if (!user) return 'User';
+        
+        // Get name parts with fallbacks
+        const firstName = user.first_name || user.firstName || '';
+        const lastName = user.last_name || user.lastName || '';
+        
+        // Return just the full name (first + last)
+        const fullName = `${firstName} ${lastName}`.trim();
+        return fullName || 'User';
+      }
+      
+      // Main initialization function
+      async function initializeApp() {
+        try {
+          console.log('Initializing application...');
+          
+          // Check authentication first
+          const user = await checkAuthOrRedirect();
+          console.log('User data received:', user);
+          
+          // Load user data
+          if (user) {
+            const userFullName = document.getElementById('userFullName');
+            if (userFullName) {
+              console.log('Found userFullName element');
+              
+              // Format and set the display name
+              const displayName = formatUserName(user);
+              console.log('Setting display name to:', displayName);
+              userFullName.textContent = displayName;
+            } else {
+              console.error('Could not find userFullName element in the DOM');
+            }
+            
+            // Store user data in localStorage for consistency with other pages
+            localStorage.setItem('user', JSON.stringify(user));
+            console.log('User data stored in localStorage');
+          } else {
+            console.error('No user data received from checkAuthOrRedirect');
+          }
+          
+          // Set up event listeners
+          setupEventListeners();
+          
+          // Set up form submission
+          const transferForm = document.getElementById('transferForm');
+          if (transferForm) {
+            transferForm.addEventListener('submit', handleTransfer);
+          }
+          
+          // Load initial data
+          await Promise.all([
+            loadUserProperties(),
+            loadTransferHistory()
+          ]);
+          
+          console.log('Application initialized successfully');
+          
+        } catch (error) {
+          console.error('Initialization error:', error);
+          showToast('Failed to initialize the application', 'error');
+          throw error; // Re-throw to be caught by the caller
+        }
+      }
+      
+      // Set up event listeners
+      function setupEventListeners() {
+        // Logout button
+        const logoutBtn = document.getElementById('logoutBtn');
+        if (logoutBtn) {
+          logoutBtn.addEventListener('click', () => {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            window.location.href = 'login.html';
+          });
+        }
+        
+        // Transfer form submission
+        const transferForm = document.getElementById('transferForm');
+        if (transferForm) {
+          transferForm.addEventListener('submit', handleTransfer);
+        }
+        
+        // Refresh button
+        const refreshBtn = document.getElementById('refreshTransfers');
+        if (refreshBtn) {
+          refreshBtn.addEventListener('click', loadTransferHistory);
+        }
+      }
+      
+      // Initialize the page when DOM is loaded
+      document.addEventListener('DOMContentLoaded', () => {
+        // Initialize the application
+        initializeApp().catch(error => {
+          console.error('Failed to initialize application:', error);
+          showToast('Failed to initialize the application', 'error');
+        });
+      });
+
+      // API Service
+      const API = {
+        baseUrl: '/api',
+        
+        async request(endpoint, options = {}) {
+          const token = localStorage.getItem('token');
+          const headers = {
+            'Content-Type': 'application/json',
+            ...options.headers
+          };
+          
+          if (token) {
+            headers['Authorization'] = `Bearer ${token}`;
+          }
+          
+          try {
+            const response = await fetch(`${this.baseUrl}${endpoint}`, {
+              ...options,
+              headers
+            });
+            
+            if (!response.ok) {
+              const error = await response.json().catch(() => ({}));
+              throw new Error(error.message || 'Request failed');
+            }
+            
+            return await response.json();
+          } catch (error) {
+            console.error('API Error:', error);
+            throw error;
+          }
+        },
+        
+        getMyProperties() {
+          return this.request('/properties/my', { method: 'GET' });
+        },
+        
+        getUserByEmail(email) {
+          return this.request(`/users/email/${encodeURIComponent(email)}`, { 
+            method: 'GET' 
+          });
+        },
+        
+        transferProperty(propertyId, recipientEmail) {
+          return this.request('/transfers/direct', {
+            method: 'POST',
+            body: JSON.stringify({
+              property_id: propertyId,
+              recipient_email: recipientEmail
+            })
+          });
+        },
+        
+        getTransferHistory() {
+          return this.request('/transfers/history', { method: 'GET' });
+        }
+      };
+      
+      // Transfer state
+      let transferInProgress = false;
+
+      async function loadUserProperties() {
+        try {
+          console.log('Loading user properties...');
+          const user = await checkAuthOrRedirect();
+          if (!user) {
+            console.log('User not authenticated');
+            return;
+          }
+          
+          // Show loading state
+          const propertySelect = document.getElementById('propertySelect');
+          propertySelect.innerHTML = '<option value="">Loading properties...</option>';
+          
+          // Fetch properties from backend
+          const result = await API.getMyProperties();
+          console.log('Properties API response:', result);
+          
+          if (!result || !result.success) {
+            const errorMsg = result?.error || 'Failed to load properties';
+            console.error('API error:', errorMsg);
+            propertySelect.innerHTML = `<option value="">${errorMsg}</option>`;
+            showToast('Failed to load properties', 'error');
+            return;
+          }
+          
+          const properties = result.properties || [];
+          console.log('Fetched properties:', properties);
+          
+          if (properties.length === 0) {
+            propertySelect.innerHTML = '<option value="">No properties found</option>';
+            showToast('You have no registered properties', 'info');
+            return;
+          }
+          
+          // Filter only registered properties
+          const transferableProperties = properties.filter(p => p.status === 'registered');
+          
+          if (transferableProperties.length === 0) {
+            propertySelect.innerHTML = '<option value="">No transferable properties found</option>';
+            showToast('No registered properties available for transfer', 'info');
+            return;
+          }
+          
+          // Populate dropdown with properties
+          propertySelect.innerHTML = 
+            '<option value="">Select a property to transfer...</option>' +
+            transferableProperties.map(property => {
+              const displayText = property.address || `Property ${property.property_id}`;
+              return `<option value="${property.property_id}">${displayText} (${property.property_id})</option>`;
+            }).join('');
+            
+          console.log('Property dropdown populated with', transferableProperties.length, 'properties');
+          
+        } catch (error) {
+          console.error('Error in loadUserProperties:', error);
+          const propertySelect = document.getElementById('propertySelect');
+          propertySelect.innerHTML = '<option value="">Error loading properties</option>';
+          showToast('Failed to load properties. Please try again.', 'error');
+        }
+      }
+
+      async function loadTransferHistory() {
+        try {
+          // For demo purposes - return mock data
+          const mockTransfers = [
+            {
+              id: 'demo-1',
+              property_id: 'demo-prop-1',
+              property_address: '123 Demo St',
+              from_user: 'devuser',
+              to_user: 'recipient1',
+              status: 'completed',
+              created_at: new Date().toISOString(),
+              updated_at: new Date().toISOString()
+            }
+          ];
+          
+          const container = document.getElementById('transferHistory');
+          if (!container) return;
+          
+          // In demo mode, we'll use the mock data
+          const filteredTransfers = mockTransfers;
+          
+          if (!filteredTransfers || filteredTransfers.length === 0) {
+            container.innerHTML = `
+              <div class="text-center py-8 bg-gray-50 rounded-lg">
+                <p class="text-gray-500">No transfer history found.</p>
+              </div>
+            `;
+            return;
+          }
+
+          // Get unique user IDs to fetch user details
+          const userIds = [...new Set([
+            ...filteredTransfers.map(t => t.from_user_id),
+            ...filteredTransfers.map(t => t.to_user_id)
+          ])];
+
+          // Fetch user details for all involved users
+          const userDetails = {};
+          for (const userId of userIds) {
+            try {
+              const userResult = await API.getUserById(userId);
+              if (userResult.success) {
+                userDetails[userId] = userResult.user;
+              }
+            } catch (error) {
+              console.error(`Failed to fetch user ${userId}:`, error);
+            }
+          }
+
+          const transfersHTML = filteredTransfers.map(transfer => {
+            const isOutgoing = transfer.from_user_id === user.id;
+            const otherUserId = isOutgoing ? transfer.to_user_id : transfer.from_user_id;
+            const otherUser = userDetails[otherUserId];
+            const transferType = isOutgoing ? 'Outgoing' : 'Incoming';
+            const typeClass = isOutgoing ? 'bg-blue-100 text-blue-800' : 'bg-green-100 text-green-800';
+            
+            return `
+              <div class="bg-white rounded-lg border border-gray-200 p-6 shadow-sm">
+                <div class="flex flex-col md:flex-row md:justify-between md:items-start mb-3 gap-4">
+                  <div class="flex-1">
+                    <div class="flex justify-between items-start mb-2">
+                      <h3 class="text-lg font-semibold text-gray-800">${transfer.property_address ?? 'Property'}</h3>
+                      <span class="px-2 py-1 rounded text-xs font-medium ${typeClass}">
+                        ${transferType}
+                      </span>
+                    </div>
+                    <p class="text-xs text-gray-500 mb-3">Property ID: ${transfer.property_id ?? ''}</p>
+                    <div class="grid grid-cols-2 gap-2 text-sm mb-3">
+                      <div><span class="text-gray-600">Size:</span> <span class="font-medium">${transfer.property_size ?? 'N/A'}</span></div>
+                      <div><span class="text-gray-600">Type:</span> <span class="font-medium">${transfer.property_type ?? 'N/A'}</span></div>
+                    </div>
+                    <div class="space-y-2 text-sm">
+                      <div class="flex items-start">
+                        <span class="text-gray-600 min-w-[50px]">From:</span>
+                        <div>
+                          <div class="font-medium">${transfer.from_username || transfer.from_email || 'Unknown'}</div>
+                          ${transfer.from_email ? `<div class="text-xs text-gray-500">${transfer.from_email}</div>` : ''}
+                        </div>
+                      </div>
+                      <div class="flex items-start">
+                        <span class="text-gray-600 min-w-[50px]">To:</span>
+                        <div>
+                          <div class="font-medium">${transfer.to_username || transfer.to_email || 'Unknown'}</div>
+                          ${transfer.to_email ? `<div class="text-xs text-gray-500">${transfer.to_email}</div>` : ''}
+                        </div>
+                      </div>
+                    </div>
+                  <div class="flex flex-col items-end gap-2 min-w-[120px]">
+                    <div class="text-xs text-gray-500">Transferred: ${transfer.created_at ? new Date(transfer.created_at).toLocaleString() : ''}</div>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('');
+
+          container.innerHTML = transfersHTML;
+        } catch (error) {
+          console.error('Error loading transfer history:', error);
+          showToast('Failed to load transfer history', 'error');
+        }
+      }
+
+      function showLoading(show) {
+        const overlay = document.getElementById('loadingOverlay');
+        if (overlay) {
+          overlay.style.display = show ? 'flex' : 'none';
+        }
+      }
+      
+      async function handleTransfer(e) {
+        e.preventDefault();
+        
+        const formData = new FormData(e.target);
+        const propertyId = formData.get('propertyId');
+        const recipientEmail = formData.get('recipientEmail');
+        
+        if (!propertyId || !recipientEmail) {
+          showToast('Please fill in all required fields', 'error');
+          return;
+        }
+        
+        try {
+          showLoading(true);
+          
+          // Find recipient user by email
+          const recipientResult = await API.getUserByEmail(recipientEmail);
+          
+          // Handle API errors or user not found
+          if (!recipientResult.success) {
+            throw new Error(recipientResult.error || 'Failed to verify recipient. Please try again.');
+          }
+          
+          // Check if user data is present
+          if (!recipientResult.user) {
+            throw new Error('Recipient not found. Please ensure the email address is registered in the system.');
+          }
+          
+          const recipient = recipientResult.user;
+          
+          // Get property details
+          const propertyResult = await API.getMyProperties();
+          const property = propertyResult.properties.find(p => p.property_id === propertyId);
+          
+          if (!property) {
+            throw new Error('Property not found');
+          }
+          
+          // Show confirmation modal with transfer details
+          showTransferConfirmation(property, recipient, propertyId, recipient.id);
+          
+        } catch (error) {
+          console.error('Transfer validation error:', error);
+          showToast(error?.message || error?.error || (error && error.toString()) || 'Network error. Please try again.', 'error');
+        }
+      }
+
+      // Show transfer confirmation dialog
+      function showTransferConfirmation(property, recipient, propertyId, recipientId) {
+        const modal = document.createElement('div');
+        modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+        modal.innerHTML = `
+          <div class="bg-white rounded-lg shadow-xl max-w-md w-full p-6">
+            <h3 class="text-xl font-bold text-gray-800 mb-4">Submit Transfer Request</h3>
+            <div class="space-y-4 mb-6">
+              <div>
+                <p class="text-sm text-gray-500">Property</p>
+                <p class="font-medium">${property.address}</p>
+              </div>
+              <div>
+                <p class="text-sm text-gray-500">Transfer to</p>
+                <p class="font-medium">${recipient.name || recipient.email}</p>
+              </div>
+              <div class="bg-yellow-50 border-l-4 border-yellow-400 p-4">
+                <div class="flex">
+                  <div class="flex-shrink-0">
+                    <svg class="h-5 w-5 text-yellow-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                      <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
+                    </svg>
+                  </div>
+                  <div class="ml-3">
+                    <p class="text-sm text-yellow-700">
+                      This action will immediately transfer ownership to the recipient. This action cannot be undone.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="flex justify-end space-x-3">
+              <button id="cancelBtn" class="px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 bg-white hover:bg-gray-50">
+                Cancel
+              </button>
+              <button id="confirmBtn" class="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700">
+                Submit Request
+              </button>
+            </div>
+          </div>
+        `;
+        
+        document.body.appendChild(modal);
+        
+        return new Promise((resolve) => {
+          const confirmBtn = modal.querySelector('#confirmBtn');
+          const cancelBtn = modal.querySelector('#cancelBtn');
+          
+          const cleanup = () => {
+            document.body.removeChild(modal);
+            confirmBtn.removeEventListener('click', confirmHandler);
+            cancelBtn.removeEventListener('click', cancelHandler);
+          };
+          
+          const confirmHandler = async () => {
+            try {
+              // Show loading state
+              confirmBtn.disabled = true;
+              confirmBtn.innerHTML = `
+                <svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-white inline" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                Submitting...
+              `;
+              
+              // Execute the transfer
+              await executeTransfer(propertyId, recipientId);
+              cleanup();
+              resolve(true);
+            } catch (error) {
+              console.error('Transfer error:', error);
+              showToast(error.message || 'Failed to submit transfer request', 'error');
+              cleanup();
+              resolve(false);
+            }
+          };
+          
+          const cancelHandler = () => {
+            cleanup();
+            resolve(false);
+          };
+          
+          confirmBtn.addEventListener('click', confirmHandler);
+          cancelBtn.addEventListener('click', cancelHandler);
+        });
+      }
+      
+      // Execute the transfer via API (without blockchain)
+      async function executeTransfer(propertyId, recipientId) {
+        // Show loading
+        showLoading(true);
+        const submitBtn = document.getElementById('submitBtn');
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = 'Transferring...';
+        }
+
+        try {
+          // Make API request to execute direct transfer
+          const response = await fetch('/api/transfers/direct', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${localStorage.getItem('token')}`
+            },
+            body: JSON.stringify({
+              property_id: propertyId,
+              to_user_id: recipientId
+            })
+          });
+          
+          const data = await response.json();
+          
+          if (!response.ok) {
+            throw new Error(data.error || 'Failed to complete transfer');
+          }
+          
+          // Show success message
+          showToast('Property transferred successfully!', 'success');
+          
+          // Reload the page to show updated properties and transfer history
+          setTimeout(() => window.location.reload(), 1000);
+          
+          return { success: true, data };
+          
+        } catch (error) {
+          console.error('Transfer error:', error);
+          showToast(error.message || 'Failed to process transfer request', 'error');
+          throw error;
+        } finally {
+          showLoading(false);
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Submit Transfer';
+          }
+        }
+      }
+
+      function showToast(message, type = 'success') {
+        const toast = document.getElementById('toast');
+        if (!toast) return;
+
+        toast.className = `fixed top-4 right-4 z-50 p-4 rounded-lg text-white font-medium ${
+          type === 'error' ? 'bg-red-500' : 'bg-green-500'
+        }`;
+        toast.textContent = message;
+        toast.style.display = 'block';
+
+        setTimeout(() => {
+          toast.style.display = 'none';
+        }, 5000);
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Support - LandChain</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css"/>
+    <link rel="stylesheet" as="style" onload="this.rel='stylesheet'" href="https://fonts.googleapis.com/css2?display=swap&family=Manrope:wght@400;500;700;800&family=Noto+Sans:wght@400;500;700;900"/>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link rel="stylesheet" href="landchain-ui.css" />
+  </head>
+  <body class="bg-[#f8faf8] min-h-screen" style='font-family: Manrope, "Noto Sans", sans-serif;'>
+    <!-- Header -->
+    <div class="w-full py-5 px-6 bg-white shadow">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="size-8 text-[#53d22c]">
+            <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path fill-rule="evenodd" clip-rule="evenodd" d="M24 4H42V17.3333V30.6667H24V44H6V30.6667V17.3333H24V4Z" fill="currentColor"></path>
+            </svg>
+          </div>
+          <span class="text-2xl font-extrabold text-[#131712] tracking-tight">LandChain</span>
+        </div>
+
+        <button id="logoutBtnSupport" class="flex items-center gap-3 bg-[#53d22c] text-[#131712] px-5 py-2 rounded-full font-bold text-lg shadow hover:bg-[#44b71f] transition">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a2 2 0 01-2 2H7a2 2 0 01-2-2V7a2 2 0 012-2h4a2 2 0 012 2v1" />
+          </svg>
+          Logout
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Content with Sidebar -->
+    <div class="flex flex-1 overflow-hidden">
+      <!-- Sidebar -->
+      <div class="w-72 bg-white border-r border-gray-200 flex-shrink-0 overflow-y-auto">
+        <div class="h-full p-4">
+          <div class="flex flex-col gap-4">
+            <!-- User Profile -->
+            <div class="flex gap-3 items-center p-4">
+              <div class="bg-[#f1f4f1] rounded-full size-12 flex items-center justify-center">
+                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="currentColor" viewBox="0 0 24 24" class="text-[#6d8566]">
+                  <path d="M12 12c2.761 0 5-2.239 5-5s-2.239-5-5-5-5 2.239-5 5 2.239 5 5 5zm0 2c-3.314 0-10 1.657-10 5v3h20v-3c0-3.343-6.686-5-10-5z"/>
+                </svg>
+              </div>
+              <div>
+                <h1 class="text-[#131712] text-base font-medium leading-normal flex items-center">
+                  <span id="userFullName"></span>
+                </h1>
+              </div>
+            </div>
+
+            <!-- Navigation Links -->
+            <nav class="space-y-1">
+              <a href="user-dashboard.html" class="flex items-center gap-3 px-4 py-3 text-sm font-medium text-gray-700 hover:bg-gray-100 rounded-lg transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 24 24" class="text-gray-500">
+                  <path d="M10 20v-6h4v6h5v-8h3L15 21l4-3.99h-3zM9 3L5 6.99h3V14h2V6.99h3L9 3z"/>
+                </svg>
+                Dashboard
+              </a>
+              <a href="reg.html" class="flex items-center gap-3 px-4 py-3 text-sm font-medium text-gray-700 hover:bg-gray-100 rounded-lg transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 24 24" class="text-gray-500">
+                  <path d="M19 3h-4.18C14.4 1.84 13.3 1 12 1c-1.3 0-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 12h-2v-2h2v2zm0-4h-2V6h2v4z"/>
+                </svg>
+                Register Property
+              </a>
+              <a href="verify.html" class="flex items-center gap-3 px-4 py-3 text-sm font-medium text-gray-700 hover:bg-gray-100 rounded-lg transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 24 24" class="text-gray-500">
+                  <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/>
+                </svg>
+                Verify Certificate
+              </a>
+              <a href="trans.html" class="flex items-center gap-3 px-4 py-3 text-sm font-medium text-gray-700 hover:bg-gray-100 rounded-lg transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 24 24" class="text-gray-500">
+                  <path d="M16 17.01V10h-2v7.01h-3L15 21l4-3.99h-3zM9 3L5 6.99h3V14h2V6.99h3L9 3z"/>
+                </svg>
+                Transfer Property
+              </a>
+              <a href="support.html" class="flex items-center gap-3 px-4 py-3 text-sm font-medium bg-[#f1f4f1] text-[#53d22c] rounded-lg">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 24 24" class="text-[#53d22c]">
+                  <path d="M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-7 12h-2v-2h2v2zm0-4h-2V6h2v4z"/>
+                </svg>
+                Support / Complaints
+              </a>
+              <a href="userProfile.html" class="flex items-center gap-3 px-4 py-3 text-sm font-medium text-gray-700 hover:bg-gray-100 rounded-lg transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 24 24" class="text-gray-500">
+                  <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+                </svg>
+                User Profile
+              </a>
+            </nav>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Content -->
+      <div class="flex-1 overflow-y-auto bg-gray-50">
+        <div class="max-w-4xl mx-auto p-6">
+          <!-- Page Header -->
+          <div class="mb-8">
+            <h1 class="text-3xl font-bold text-gray-800 mb-2">Support Center</h1>
+            <p class="text-gray-600">Get help with any issues or questions you may have.</p>
+          </div>
+
+          <!-- Support Form -->
+          <div class="bg-white rounded-lg shadow p-8">
+            <div class="space-y-6">
+              <div class="space-y-2">
+                <h2 class="text-xl font-semibold text-gray-800">Contact Support</h2>
+                <p class="text-gray-600">
+                  Fill out the form below and our support team will get back to you as soon as possible.
+                </p>
+              </div>
+
+              <form id="supportForm" class="space-y-6">
+                <div>
+                  <label for="subject" class="block text-sm font-medium text-gray-700 mb-1">
+                    Subject
+                  </label>
+                  <input
+                    type="text"
+                    id="subject"
+                    name="subject"
+                    required
+                    class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-[#53d22c] focus:border-[#53d22c]"
+                    placeholder="Enter subject"
+                  />
+                </div>
+
+                <div>
+                  <label for="email" class="block text-sm font-medium text-gray-700 mb-1">
+                    Your Email
+                  </label>
+                  <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    required
+                    class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-[#53d22c] focus:border-[#53d22c]"
+                    placeholder="Enter email"
+                  />
+                </div>
+
+                <div>
+                  <label for="message" class="block text-sm font-medium text-gray-700 mb-1">
+                    Message
+                  </label>
+                  <textarea
+                    id="message"
+                    name="message"
+                    rows="6"
+                    required
+                    class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-[#53d22c] focus:border-[#53d22c]"
+                    placeholder="Describe your issue in detail..."
+                  ></textarea>
+                </div>
+
+                <div class="flex justify-end">
+                  <button
+                    type="submit"
+                    class="inline-flex items-center px-6 py-2.5 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-[#53d22c] hover:bg-[#44b71f] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#53d22c]"
+                  >
+                    Send Message
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast" class="fixed top-4 right-4 z-50"></div>
+
+    <!-- Loading Modal -->
+    <div id="loadingModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50" style="display: none;">
+      <div class="bg-white rounded-lg p-6 flex items-center space-x-4">
+        <div class="loader"></div>
+        <span class="text-gray-700">Sending message...</span>
+      </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="../js/script.js"></script>
+    <script>
+      document.addEventListener('DOMContentLoaded', async function() {
+        // Check authentication and load user info
+        try {
+          const user = await API.getCurrentUser();
+          if (!user) {
+            window.location.href = 'login.html';
+            return;
+          }
+
+          // Populate user info in sidebar
+          const userFullNameElement = document.getElementById('userFullName');
+          if (userFullNameElement) {
+            userFullNameElement.textContent = `${user.first_name || user.username} ${user.last_name || ''}`.trim();
+          }
+
+          // Set up logout button
+          const logoutBtn = document.getElementById('logoutBtn');
+          if (logoutBtn) {
+            logoutBtn.addEventListener('click', function() {
+              localStorage.removeItem('token');
+              window.location.href = 'login.html';
+            });
+          }
+        } catch (error) {
+          console.error('Error loading user info:', error);
+          window.location.href = 'login.html';
+        }
+
+        // Handle support form submission
+        const supportForm = document.getElementById('supportForm');
+        if (supportForm) {
+          supportForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = {
+              subject: document.getElementById('subject').value.trim(),
+              email: document.getElementById('email').value.trim(),
+              message: document.getElementById('message').value.trim()
+            };
+
+            // Show loading state
+            const loadingModal = document.getElementById('loadingModal');
+            loadingModal.style.display = 'flex';
+
+            try {
+              // Simulate API call (replace with actual API call)
+              await new Promise(resolve => setTimeout(resolve, 1500));
+              
+              // Show success message
+              showToast('Your message has been sent successfully! We\'ll get back to you soon.', 'success');
+              
+              // Reset form
+              supportForm.reset();
+            } catch (error) {
+              console.error('Error submitting support request:', error);
+              showToast('Failed to send message. Please try again later.', 'error');
+            } finally {
+              // Hide loading state
+              loadingModal.style.display = 'none';
+            }
+          });
+        }
+      });
+
+      // Toast notification function
+      function showToast(message, type = 'success') {
+        const toast = document.getElementById('toast');
+        if (!toast) return;
+
+        const toastElement = document.createElement('div');
+        toastElement.className = `px-6 py-3 rounded-md shadow-lg mb-2 ${
+          type === 'success' 
+            ? 'bg-green-100 text-green-800 border border-green-200' 
+            : 'bg-red-100 text-red-800 border border-red-200'
+        }`;
+        toastElement.textContent = message;
+        
+        toast.appendChild(toastElement);
+        
+        // Auto remove toast after 5 seconds
+        setTimeout(() => {
+          toast.removeChild(toastElement);
+        }, 5000);
+      }
+      function submitSupport(e) {
+        e.preventDefault();
+        // Send complaint to backend
+        const subject = document.getElementById('subject').value;
+        const email = document.getElementById('email').value;
+        const message = document.getElementById('message').value;
+        fetch('/api/complaints', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ subject, email, message })
+        })
+        .then(res => res.json())
+        .then(data => {
+          if (data.success) {
+            document.getElementById('supportNotification').textContent = "Your message has been sent! Our team will contact you soon.";
+            document.getElementById('supportForm').reset();
+            setTimeout(() => {
+              document.getElementById('supportNotification').textContent = '';
+            }, 4000);
+          } else {
+            document.getElementById('supportNotification').textContent = data.error || 'Failed to send message.';
+          }
+        })
+        .catch(() => {
+          document.getElementById('supportNotification').textContent = 'Failed to send message.';
+        });
+      }
+
+      // Add logout functionality for the support page
+      document.addEventListener('DOMContentLoaded', async function() {
+        // Check authentication first
+        try {
+          const user = await API.getCurrentUser();
+          if (!user) {
+            window.location.href = 'login.html';
+            return;
+          }
+          
+          // Populate user info in sidebar
+          const userFullNameElement = document.getElementById('userFullName');
+          if (userFullNameElement) {
+            userFullNameElement.textContent = `${user.first_name || user.username} ${user.last_name || ''}`;
+          }
+          
+          // Set up logout button
+          const logoutBtn = document.getElementById('logoutBtnSupport');
+          if (logoutBtn) {
+            logoutBtn.addEventListener('click', function() {
+              // Clear user session and redirect to login
+              localStorage.removeItem('token');
+              window.location.href = 'login.html';
+            });
+          }
+          
+        } catch (error) {
+          console.error('Error loading user info:', error);
+          window.location.href = 'login.html';
+        }
+      });
+      // Simple logout function (reuse from script.js if available)
+      async function logout() {
+        try {
+          await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
+        } catch (e) {}
+        sessionStorage.removeItem('landchainUser');
+        window.location.href = 'login.html';
+      }
+    </script>
+  </body>
