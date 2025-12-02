@@ -61,20 +61,20 @@ router.post('/', requireAuth, (req, res) => {
   console.log('Registering property with data:', req.body);
   const { address, size, type, description, ownerDetails, additionalNotes, documents, mapData } = req.body;
   console.log('User session:', req.session.user);
-  
+
   // Validate required fields
   if (!address || !size || !type) {
     return res.json({ success: false, error: 'Missing required fields: address, size, and type are required' });
   }
-  
+
   const propertyId = 'PROP-' + Date.now();
-  
+
   // Prepare additional data as JSON strings for storage
   const ownerDetailsJson = ownerDetails ? JSON.stringify(ownerDetails) : null;
   const documentsJson = documents ? JSON.stringify(documents) : null;
   const mapDataJson = mapData ? JSON.stringify(mapData) : null;
   const timestamp = new Date().toISOString();
-  
+
   // Enhanced INSERT query with new fields
   const query = `
     INSERT INTO properties (
@@ -92,7 +92,7 @@ router.post('/', requireAuth, (req, res) => {
       created_at
     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `;
-  
+
   const values = [
     propertyId,
     req.session.user.id,
@@ -107,7 +107,7 @@ router.post('/', requireAuth, (req, res) => {
     'pending_verification',
     timestamp
   ];
-  
+
   db.run(query, values, function (err) {
     if (err) {
       console.error('Database error:', err);
@@ -119,10 +119,10 @@ router.post('/', requireAuth, (req, res) => {
           [propertyId, req.session.user.id, address, size, type, 'pending_verification'],
           function (fallbackErr) {
             if (fallbackErr) return res.status(500).json({ success: false, error: fallbackErr.message });
-            res.json({ 
-              success: true, 
+            res.json({
+              success: true,
               propertyId,
-              message: 'Property registered successfully (basic mode)' 
+              message: 'Property registered successfully (basic mode)'
             });
           }
         );
@@ -130,10 +130,10 @@ router.post('/', requireAuth, (req, res) => {
         return res.status(500).json({ success: false, error: err.message });
       }
     } else {
-      res.json({ 
-        success: true, 
+      res.json({
+        success: true,
         propertyId,
-        message: 'Property registered successfully with enhanced details' 
+        message: 'Property registered successfully with enhanced details'
       });
     }
   });
@@ -221,7 +221,7 @@ router.get('/:id', (req, res) => {
   const propertyId = req.params.id;
   db.get('SELECT * FROM properties WHERE property_id = ?', [propertyId], (err, property) => {
     if (!property) return res.status(404).json({ success: false, error: 'Property not found' });
-    
+
     // Remove sensitive data before sending
     const response = {
       ...property,
@@ -229,7 +229,7 @@ router.get('/:id', (req, res) => {
       documents: property.documents ? JSON.parse(property.documents) : null,
       metadata: property.metadata ? JSON.parse(property.metadata) : null
     };
-    
+
     res.json({ success: true, property: response });
   });
 });
@@ -267,22 +267,22 @@ router.post('/:propertyId/approve', requireAuth, async (req, res) => {
         `;
 
         db.run(
-          updateQuery, 
+          updateQuery,
           [
             user.id,
             propertyId
-          ], 
-          function(err) {
+          ],
+          function (err) {
             if (err) {
               console.error('Database update error:', err);
-              return res.status(500).json({ 
-                success: false, 
-                error: 'Property approved but failed to update database' 
+              return res.status(500).json({
+                success: false,
+                error: 'Property approved but failed to update database'
               });
             }
 
-            res.json({ 
-              success: true, 
+            res.json({
+              success: true,
               message: 'Property approved and registered on blockchain',
               propertyId: propertyId,
               approvedBy: user.id,
@@ -292,8 +292,8 @@ router.post('/:propertyId/approve', requireAuth, async (req, res) => {
         );
       } catch (error) {
         console.error('Error in blockchain registration:', error);
-        res.status(500).json({ 
-          success: false, 
+        res.status(500).json({
+          success: false,
           error: 'Failed to register property on blockchain',
           details: error.message
         });
@@ -315,8 +315,8 @@ router.post('/:propertyId/reject', requireAuth, (req, res) => {
 
   // For now, we'll set status to 'rejected' - you might want to add a rejection_reason column
   const query = `UPDATE properties SET status = 'rejected', commissioner_id = ? WHERE property_id = ?`;
-  
-  db.run(query, [user.id, propertyId], function(err) {
+
+  db.run(query, [user.id, propertyId], function (err) {
     if (err) {
       console.error('Database error:', err);
       return res.status(500).json({ success: false, error: 'Failed to reject property' });
@@ -329,12 +329,44 @@ router.post('/:propertyId/reject', requireAuth, (req, res) => {
     // Log the rejection reason (you might want to store this in a separate table)
     console.log(`Property ${propertyId} rejected by ${user.id}. Reason: ${reason}`);
 
-    res.json({ 
-      success: true, 
+    res.json({
+      success: true,
       message: 'Property rejected',
       propertyId: propertyId,
       rejectedBy: user.id,
       reason: reason
+    });
+  });
+});
+
+// --- Delete Property (Owner or Commissioner) ---
+router.delete('/:id', requireAuth, (req, res) => {
+  const propertyId = req.params.id;
+  const user = req.session.user;
+
+  // Check if user is authorized (Owner or Commissioner/Admin)
+  db.get('SELECT * FROM properties WHERE property_id = ?', [propertyId], (err, property) => {
+    if (err) return res.status(500).json({ success: false, error: err.message });
+    if (!property) return res.status(404).json({ success: false, error: 'Property not found' });
+
+    const isOwner = property.owner_id === user.id;
+    const isCommissioner = ['admin', 'commissioner'].includes(user.role);
+
+    if (!isOwner && !isCommissioner) {
+      return res.status(403).json({ success: false, error: 'Forbidden: You are not authorized to delete this property.' });
+    }
+
+    // Perform Hard Delete
+    db.run('DELETE FROM properties WHERE property_id = ?', [propertyId], function (err) {
+      if (err) return res.status(500).json({ success: false, error: err.message });
+
+      // Also delete history
+      db.run('DELETE FROM ownership_history WHERE property_id = ?', [propertyId], (err) => {
+        if (err) console.error('Error deleting history:', err); // Non-fatal
+      });
+
+      console.log(`Property ${propertyId} deleted by ${user.username} (${user.role})`);
+      res.json({ success: true, message: 'Property permanently deleted' });
     });
   });
 });

@@ -16,6 +16,7 @@ contract LandRegistry {
     event LandRegistered(uint256 indexed landId, address indexed owner, string location, uint256 size);
     event OwnershipTransferred(uint256 indexed landId, address indexed previousOwner, address indexed newOwner);
     event LandUpdated(uint256 indexed landId, string newLocation, uint256 newSize);
+    event LandUnregistered(uint256 indexed landId);
 
     // Modifiers
     modifier onlyLandOwner(uint256 _landId) {
@@ -74,6 +75,20 @@ contract LandRegistry {
         land.size = _newSize;
         
         emit LandUpdated(_landId, _newLocation, _newSize);
+    }
+
+    // Unregister a land (Soft Delete)
+    function unregisterLand(uint256 _landId) 
+        public 
+        landExists(_landId)
+        onlyLandOwner(_landId) 
+    {
+        Land storage land = lands[_landId];
+        require(land.isRegistered, "Land is already unregistered");
+        
+        land.isRegistered = false;
+        
+        emit LandUnregistered(_landId);
     }
 
     // Get land details

@@ -20,7 +20,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     // Load dashboard data
     await loadDashboardData();
-    
+
     // Set up event listeners
     setupEventListeners();
 });
@@ -212,6 +212,12 @@ function renderAllPropertiesTable(properties) {
                                     </svg>
                                     View Details
                                 </button>
+                                <button onclick="deleteProperty('${prop.property_id}', '${prop.status}', '${prop.address}')" class="inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded-md text-red-700 bg-red-100 hover:bg-red-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 transition duration-150 ease-in-out">
+                                    <svg class="-ml-0.5 mr-1.5 h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                    </svg>
+                                    Delete
+                                </button>
                             </div>
                         </div>
                     </li>
@@ -248,11 +254,10 @@ function renderUsersTable(users) {
                         <td class="px-4 py-2">${user.first_name} ${user.last_name}</td>
                         <td class="px-4 py-2">${user.email}</td>
                         <td class="px-4 py-2">
-                            <span class="px-2 py-1 rounded text-xs ${
-                                user.role === 'admin' ? 'bg-red-100 text-red-800' :
-                                user.role === 'commissioner' ? 'bg-blue-100 text-blue-800' :
-                                'bg-green-100 text-green-800'
-                            }">${user.role}</span>
+                            <span class="px-2 py-1 rounded text-xs ${user.role === 'admin' ? 'bg-red-100 text-red-800' :
+            user.role === 'commissioner' ? 'bg-blue-100 text-blue-800' :
+                'bg-green-100 text-green-800'
+        }">${user.role}</span>
                         </td>
                         <td class="px-4 py-2">${user.phone || '-'}</td>
                         <td class="px-4 py-2">
@@ -270,7 +275,7 @@ function setupEventListeners() {
     // Tab navigation
     const tabButtons = document.querySelectorAll('[data-tab]');
     tabButtons.forEach(btn => {
-        btn.addEventListener('click', function() {
+        btn.addEventListener('click', function () {
             const tabName = this.getAttribute('data-tab');
             showTab(tabName);
         });
@@ -415,7 +420,7 @@ function showLoading(show) {
         `;
         document.body.appendChild(overlay);
     }
-    
+
     // Toggle visibility
     if (show) {
         document.getElementById('loadingOverlay').classList.remove('hidden');
@@ -438,7 +443,7 @@ async function viewPropertyDetails(propertyId) {
             const property = propertyResult.property;
             const history = historyResult.success ? historyResult.history : [];
             const users = usersResult.success ? usersResult.users : [];
-            
+
             // Find owner details from users list if available
             if (property.owner_id) {
                 const owner = users.find(u => u.id === property.owner_id);
@@ -450,7 +455,7 @@ async function viewPropertyDetails(propertyId) {
                     property.owner_id_number = owner.id_number || '';
                 }
             }
-            
+
             // Ensure documents are properly parsed if they exist
             if (property.documents && typeof property.documents === 'string') {
                 try {
@@ -460,7 +465,7 @@ async function viewPropertyDetails(propertyId) {
                     property.documents = null;
                 }
             }
-            
+
             showPropertyModal(property, history);
         } else {
             showToast('Failed to load property details', 'error');
@@ -499,7 +504,7 @@ function showPropertyModal(property, history) {
 
     // Parse documents if available
     let documents = property.documents;
-    
+
     // If documents is a string, try to parse it as JSON
     if (typeof documents === 'string') {
         try {
@@ -559,13 +564,12 @@ function showPropertyModal(property, history) {
                                 </div>
                                 <div>
                                     <p class="text-xs text-gray-500">Status</p>
-                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                                        property.status === 'registered' 
-                                            ? 'bg-green-100 text-green-800' 
-                                            : property.status === 'pending_verification'
-                                            ? 'bg-yellow-100 text-yellow-800'
-                                            : 'bg-red-100 text-red-800'
-                                    }">
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${property.status === 'registered'
+            ? 'bg-green-100 text-green-800'
+            : property.status === 'pending_verification'
+                ? 'bg-yellow-100 text-yellow-800'
+                : 'bg-red-100 text-red-800'
+        }">
                                         ${property.status ? property.status.replace('_', ' ').toUpperCase() : 'UNKNOWN'}
                                     </span>
                                 </div>
@@ -696,10 +700,10 @@ function showPropertyModal(property, history) {
     modal.id = 'propertyModal';
     modal.innerHTML = modalContent;
     document.body.appendChild(modal);
-    
+
     // Add event listener for the close button
     modal.querySelector('button[onclick="closeModal()"]').addEventListener('click', closeModal);
-    
+
     // Initialize Leaflet map after the modal is in the DOM
     setTimeout(() => {
         try {
@@ -709,7 +713,7 @@ function showPropertyModal(property, history) {
                 mapContainer.innerHTML = '';
                 mapContainer._leaflet_id = null;
             }
-            
+
             // Parse GPS coordinates/map data if available
             let mapData = null;
             try {
@@ -717,20 +721,20 @@ function showPropertyModal(property, history) {
             } catch (e) {
                 console.warn('Could not parse GPS coordinates:', e);
             }
-            
+
             // Initialize map with default or stored coordinates
             const defaultCoords = mapData && mapData.center ? [mapData.center.lat, mapData.center.lng] : [6.5244, -3.3792];
             const defaultZoom = mapData && mapData.zoom ? mapData.zoom : 13;
-            
+
             const map = L.map('propertyMap').setView(defaultCoords, defaultZoom);
-            
+
             L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
                 attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
                 maxZoom: 19
             }).addTo(map);
-            
+
             let hasMapData = false;
-            
+
             // Display property boundaries if available
             if (mapData) {
                 // Add markers
@@ -755,13 +759,13 @@ function showPropertyModal(property, history) {
                     });
                     hasMapData = true;
                 }
-                
+
                 // Add property boundaries with enhanced styling for commissioner review
                 if (mapData.boundaries && mapData.boundaries.length > 0) {
                     mapData.boundaries.forEach(boundary => {
                         if (boundary.type === 'polygon' && boundary.coordinates) {
                             const latLngs = boundary.coordinates.map(coord => [coord.lat, coord.lng]);
-                            
+
                             const polygon = L.polygon(latLngs, {
                                 color: '#53d22c',
                                 fillColor: '#53d22c',
@@ -769,7 +773,7 @@ function showPropertyModal(property, history) {
                                 weight: 3,
                                 dashArray: '5, 5' // Dashed line for commissioner review
                             }).addTo(map);
-                            
+
                             polygon.bindPopup(`
                                 <div class="text-center">
                                     <b>${property.address}</b><br>
@@ -779,7 +783,7 @@ function showPropertyModal(property, history) {
                                     <span class="text-xs text-purple-600">Status: ${property.status.replace('_', ' ').toUpperCase()}</span>
                                 </div>
                             `);
-                            
+
                             // Fit map to boundary with padding
                             map.fitBounds(polygon.getBounds(), { padding: [30, 30] });
                         }
@@ -787,7 +791,7 @@ function showPropertyModal(property, history) {
                     hasMapData = true;
                 }
             }
-            
+
             // Fallback: Try to geocode the address if no map data is available
             if (!hasMapData && property.address) {
                 fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(property.address)}`)
@@ -796,7 +800,7 @@ function showPropertyModal(property, history) {
                         if (data && data.length > 0) {
                             const { lat, lon } = data[0];
                             map.setView([lat, lon], 15);
-                            
+
                             // Add a marker for the geocoded address
                             L.marker([lat, lon], {
                                 icon: new L.Icon({
@@ -820,13 +824,13 @@ function showPropertyModal(property, history) {
                         console.warn('Geocoding failed:', error);
                     });
             }
-                
+
             // Handle window resize
             const resizeObserver = new ResizeObserver(() => {
                 map.invalidateSize();
             });
             resizeObserver.observe(document.getElementById('propertyMap'));
-            
+
             // Cleanup on modal close
             modal.addEventListener('modal-closed', () => {
                 map.remove();
@@ -850,10 +854,10 @@ function showPropertyModal(property, history) {
             }
         }
     }, 100);
-    
+
     // Add click outside handler
     modal.addEventListener('click', handleOutsideClick);
-    
+
     return modal;
 }
 
@@ -870,11 +874,10 @@ function showUserModal(user) {
                         <h3 class="font-bold text-lg">${user.first_name} ${user.last_name}</h3>
                         <p><strong>Email:</strong> ${user.email}</p>
                         <p><strong>Username:</strong> ${user.username}</p>
-                        <p><strong>Role:</strong> <span class="px-2 py-1 rounded text-xs ${
-                            user.role === 'admin' ? 'bg-red-100 text-red-800' :
-                            user.role === 'commissioner' ? 'bg-blue-100 text-blue-800' :
-                            'bg-green-100 text-green-800'
-                        }">${user.role}</span></p>
+                        <p><strong>Role:</strong> <span class="px-2 py-1 rounded text-xs ${user.role === 'admin' ? 'bg-red-100 text-red-800' :
+            user.role === 'commissioner' ? 'bg-blue-100 text-blue-800' :
+                'bg-green-100 text-green-800'
+        }">${user.role}</span></p>
                         <p><strong>Phone:</strong> ${user.phone || 'Not provided'}</p>
                         <p><strong>Address:</strong> ${user.address || 'Not provided'}</p>
                         <p><strong>Joined:</strong> ${new Date(user.created_at).toLocaleDateString()}</p>
@@ -895,7 +898,7 @@ function closeModal() {
             mapContainer.innerHTML = '';
             mapContainer._leaflet_id = null;
         }
-        
+
         // Dispatch event for cleanup
         modal.dispatchEvent(new Event('modal-closed'));
         // Remove the modal with fade out animation
@@ -928,7 +931,7 @@ function viewDocument(filename) {
         showToast('Document not found', 'error');
         return;
     }
-    
+
     // Open document in new tab
     const documentUrl = `/api/documents/${filename}`;
     window.open(documentUrl, '_blank');
@@ -939,7 +942,7 @@ async function approveProperty(propertyId) {
     if (!confirm('Are you sure you want to approve this property?')) {
         return;
     }
-    
+
     try {
         const response = await fetch(`/api/properties/${propertyId}/approve`, {
             method: 'POST',
@@ -947,9 +950,9 @@ async function approveProperty(propertyId) {
                 'Content-Type': 'application/json',
             }
         });
-        
+
         const result = await response.json();
-        
+
         if (result.success) {
             showToast('Property approved successfully', 'success');
             closeModal();
@@ -968,11 +971,11 @@ async function approveProperty(propertyId) {
 async function rejectProperty(propertyId) {
     const reason = prompt('Please provide a reason for rejection (optional):');
     if (reason === null) return; // User cancelled
-    
+
     if (!confirm('Are you sure you want to reject this property?')) {
         return;
     }
-    
+
     try {
         const response = await fetch(`/api/properties/${propertyId}/reject`, {
             method: 'POST',
@@ -981,9 +984,9 @@ async function rejectProperty(propertyId) {
             },
             body: JSON.stringify({ reason: reason || 'No reason provided' })
         });
-        
+
         const result = await response.json();
-        
+
         if (result.success) {
             showToast('Property rejected successfully', 'success');
             closeModal();
@@ -1002,3 +1005,58 @@ async function rejectProperty(propertyId) {
 document.addEventListener('DOMContentLoaded', () => {
     document.addEventListener('keydown', handleKeyDown);
 });
+
+// Function to delete property (for commissioners)
+async function deleteProperty(propertyId, status, address) {
+    if (!confirm(`Are you sure you want to delete this property (${propertyId})? This action cannot be undone.`)) {
+        return;
+    }
+
+    try {
+        // If property is registered, we need to unregister it on blockchain first
+        if (status === 'registered') {
+            showToast('Finding property on blockchain...', 'info');
+
+            // Get land ID from blockchain using address
+            const landId = await window.Blockchain.getLandIdByLocation(address);
+
+            if (!landId) {
+                showToast('Property not found on blockchain. Deleting from database only...', 'warning');
+            } else {
+                showToast('Unregistering from blockchain...', 'info');
+
+                // Call blockchain to unregister
+                const result = await window.Blockchain.unregisterLand(landId);
+
+                if (!result.success) {
+                    showToast('Blockchain unregister failed: ' + result.error, 'error');
+                    return;
+                }
+
+                showToast('Unregistered from blockchain!', 'success');
+            }
+        }
+
+        // Delete from database
+        showToast('Deleting from database...', 'info');
+        const response = await fetch(`/api/properties/${propertyId}`, {
+            method: 'DELETE',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+            showToast('Property deleted successfully!', 'success');
+            // Reload dashboard
+            await loadDashboardData();
+        } else {
+            showToast('Failed to delete property: ' + data.error, 'error');
+        }
+    } catch (error) {
+        console.error('Error deleting property:', error);
+        showToast('Error deleting property: ' + error.message, 'error');
+    }
+}

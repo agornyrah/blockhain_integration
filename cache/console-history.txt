@@ -1,0 +1,1 @@
+> (await landRegistry.getLands()).toString();ach("YOUR_CONTRACT_ADDRESS");

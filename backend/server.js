@@ -23,7 +23,7 @@ db.serialize(() => {
     expires INTEGER,
     data TEXT
   )`);
-  
+
   db.run(`CREATE TABLE IF NOT EXISTS users (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     username TEXT UNIQUE,
@@ -36,7 +36,7 @@ db.serialize(() => {
     phone TEXT,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
   )`);
-  
+
   db.run(`CREATE TABLE IF NOT EXISTS properties (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     property_id TEXT UNIQUE,
@@ -48,7 +48,7 @@ db.serialize(() => {
     commissioner_id INTEGER,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
   )`);
-  
+
   db.run(`CREATE TABLE IF NOT EXISTS ownership_history (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     property_id TEXT,
@@ -56,7 +56,7 @@ db.serialize(() => {
     to_user_id INTEGER,
     timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP
   )`);
-  
+
   db.run(`CREATE TABLE IF NOT EXISTS transfers (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     property_id TEXT,
@@ -102,6 +102,7 @@ const propertyRoutes = require('./routes/properties');
 const transferRoutes = require('./routes/transfers');
 const landRoutes = require('./routes/land');
 const uploadRoutes = require('./routes/uploads');
+const complaintsRoutes = require('./routes/complaints');
 
 // Use routes
 app.use('/api/auth', authRoutes);
@@ -110,17 +111,18 @@ app.use('/api/properties', propertyRoutes);
 app.use('/api/transfers', transferRoutes);
 app.use('/api/lands', landRoutes);
 app.use('/api/uploads', uploadRoutes);
+app.use('/api/complaints', complaintsRoutes);
 
 // Serve uploaded documents with authentication
 app.get('/api/documents/:filename', (req, res) => {
   const filename = req.params.filename;
   const filePath = path.join(__dirname, 'uploads', 'documents', filename);
-  
+
   // Check if file exists
   if (!fs.existsSync(filePath)) {
     return res.status(404).json({ error: 'Document not found' });
   }
-  
+
   // Optional: Add authentication check here if needed
   // For now, we'll serve the file directly
   res.sendFile(filePath);

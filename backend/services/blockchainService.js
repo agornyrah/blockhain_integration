@@ -11,6 +11,7 @@ let contractABI = [];
 let contractAddress = process.env.CONTRACT_ADDRESS;
 
 // Load contract ABI from file if it exists
+// Load contract ABI from file if it exists
 if (fs.existsSync(contractArtifactPath)) {
   const artifact = JSON.parse(fs.readFileSync(contractArtifactPath, 'utf8'));
   contractABI = artifact.abi;
@@ -20,6 +21,17 @@ if (fs.existsSync(contractArtifactPath)) {
     if (fs.existsSync(deploymentPath)) {
       const deployment = JSON.parse(fs.readFileSync(deploymentPath, 'utf8'));
       contractAddress = deployment.address;
+    } else {
+      // Try frontend contract-address.json
+      const frontendPath = path.join(__dirname, '../../frontend/js/contract-address.json');
+      if (fs.existsSync(frontendPath)) {
+        try {
+          const data = JSON.parse(fs.readFileSync(frontendPath, 'utf8'));
+          contractAddress = data.LandChain;
+        } catch (e) {
+          console.error("Error reading frontend contract address:", e);
+        }
+      }
     }
   }
 }
@@ -28,6 +40,10 @@ if (fs.existsSync(contractArtifactPath)) {
 let landRegistryContract;
 if (contractABI.length > 0 && contractAddress) {
   landRegistryContract = new ethers.Contract(contractAddress, contractABI, provider);
+} else {
+  console.warn("Warning: Could not initialize LandRegistry contract. ABI or Address missing.");
+  console.warn("ABI Loaded:", contractABI.length > 0);
+  console.warn("Address:", contractAddress);
 }
 
 class BlockchainService {
@@ -39,12 +55,17 @@ class BlockchainService {
 
   async initialize(privateKey) {
     if (this.initialized) return true;
-    
+
+    if (!this.contract) {
+      console.error("BlockchainService: Contract not initialized. Cannot connect signer.");
+      return false;
+    }
+
     try {
       if (!privateKey) {
         throw new Error('Private key is required for blockchain operations');
       }
-      
+
       this.signer = new ethers.Wallet(privateKey, provider);
       this.contract = this.contract.connect(this.signer);
       this.initialized = true;
@@ -61,14 +82,14 @@ class BlockchainService {
       if (!this.initialized) {
         await this.initialize(process.env.ADMIN_PRIVATE_KEY);
       }
-      
+
       const tx = await this.contract.registerLand(location, size);
       const receipt = await tx.wait();
-      
+
       // Get the land ID from the event
       const event = receipt.events?.find(e => e.event === 'LandRegistered');
       const landId = event?.args?.landId.toNumber();
-      
+
       return {
         success: true,
         landId,
@@ -93,7 +114,7 @@ class BlockchainService {
 
       const tx = await this.contract.transferOwnership(landId, newOwner);
       const receipt = await tx.wait();
-      
+
       return {
         success: true,
         transactionHash: receipt.transactionHash,
@@ -117,7 +138,7 @@ class BlockchainService {
 
       const tx = await this.contract.updateLandDetails(landId, newLocation, newSize);
       const receipt = await tx.wait();
-      
+
       return {
         success: true,
         transactionHash: receipt.transactionHash,
@@ -166,7 +187,7 @@ class BlockchainService {
       console.error('Contract not initialized');
       return null;
     }
-    
+
     const filter = this.contract.filters.OwnershipTransferred();
     this.contract.on(filter, (landId, from, to, event) => {
       callback({
@@ -185,7 +206,7 @@ class BlockchainService {
       console.error('Contract not initialized');
       return null;
     }
-    
+
     const filter = this.contract.filters.LandRegistered();
     this.contract.on(filter, (landId, owner, location, size, event) => {
       callback({
@@ -205,7 +226,7 @@ class BlockchainService {
       console.error('Contract not initialized');
       return null;
     }
-    
+
     const filter = this.contract.filters.LandUpdated();
     this.contract.on(filter, (landId, newLocation, newSize, event) => {
       callback({

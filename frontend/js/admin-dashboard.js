@@ -20,19 +20,30 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     // Load dashboard data
     await loadDashboardData();
-    
+
     // Set up event listeners
     setupEventListeners();
 });
 
 async function loadDashboardData() {
     try {
-        const [usersResult, propertiesResult, transfersResult, complaintsResult] = await Promise.all([
+        // Fetch all data with proper error handling for each endpoint
+        const [usersResult, propertiesResult, transfersResult] = await Promise.all([
             API.getAllUsers(),
             API.getProperties(),
-            API.getAllTransfers(),
-            fetch('/api/complaints').then(res => res.json())
+            API.getAllTransfers()
         ]);
+
+        // Fetch complaints separately with its own error handling
+        let complaintsResult = { complaints: [] };
+        try {
+            const response = await fetch('/api/complaints');
+            if (response.ok) {
+                complaintsResult = await response.json();
+            }
+        } catch (e) {
+            console.warn('Failed to load complaints:', e);
+        }
 
         // Update stats
         const users = usersResult.success ? usersResult.users : [];
@@ -185,7 +196,7 @@ function loadAnalyticsData(users, properties) {
             </div>
         </div>
     `;
-    
+
     analyticsContent.innerHTML = analyticsHTML;
 }
 
@@ -193,111 +204,111 @@ function loadAnalyticsData(users, properties) {
 let usersChart, propertiesChart, revenueChart;
 
 async function fetchAnalyticsData(endpoint) {
-  const res = await fetch(`/api/analytics/${endpoint}`);
-  if (!res.ok) throw new Error(`Failed to fetch ${endpoint}`);
-  return await res.json();
+    const res = await fetch(`/api/analytics/${endpoint}`);
+    if (!res.ok) throw new Error(`Failed to fetch ${endpoint}`);
+    return await res.json();
 }
 
 async function renderAnalyticsCharts() {
-  // Check if canvases exist
-  const usersCanvas = document.getElementById('usersChart');
-  const propertiesCanvas = document.getElementById('propertiesChart');
-  const revenueCanvas = document.getElementById('revenueChart');
-  if (!usersCanvas || !propertiesCanvas || !revenueCanvas) {
-    setTimeout(renderAnalyticsCharts, 100);
-    return;
-  }
+    // Check if canvases exist
+    const usersCanvas = document.getElementById('usersChart');
+    const propertiesCanvas = document.getElementById('propertiesChart');
+    const revenueCanvas = document.getElementById('revenueChart');
+    if (!usersCanvas || !propertiesCanvas || !revenueCanvas) {
+        setTimeout(renderAnalyticsCharts, 100);
+        return;
+    }
 
-  // Fetch all analytics data in parallel
-  const [users, properties, revenue] = await Promise.all([
-    fetchAnalyticsData('users'),
-    fetchAnalyticsData('properties'),
-    fetchAnalyticsData('revenue')
-  ]);
+    // Fetch all analytics data in parallel
+    const [users, properties, revenue] = await Promise.all([
+        fetchAnalyticsData('users'),
+        fetchAnalyticsData('properties'),
+        fetchAnalyticsData('revenue')
+    ]);
 
-  // Users Chart
-  if (!usersChart) {
-    usersChart = new Chart(usersCanvas.getContext('2d'), {
-      type: 'line',
-      data: {
-        labels: users.labels,
-        datasets: [{
-          label: 'Users',
-          data: users.data,
-          backgroundColor: 'rgba(83, 210, 44, 0.5)',
-          borderColor: 'rgba(83, 210, 44, 1)',
-          borderWidth: 2,
-          fill: true,
-          tension: 0.4
-        }]
-      },
-      options: {
-        responsive: true,
-        plugins: { legend: { display: false } },
-        scales: { y: { beginAtZero: true } }
-      }
-    });
-  } else {
-    usersChart.data.labels = users.labels;
-    usersChart.data.datasets[0].data = users.data;
-    usersChart.update();
-  }
+    // Users Chart
+    if (!usersChart) {
+        usersChart = new Chart(usersCanvas.getContext('2d'), {
+            type: 'line',
+            data: {
+                labels: users.labels,
+                datasets: [{
+                    label: 'Users',
+                    data: users.data,
+                    backgroundColor: 'rgba(83, 210, 44, 0.5)',
+                    borderColor: 'rgba(83, 210, 44, 1)',
+                    borderWidth: 2,
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true } }
+            }
+        });
+    } else {
+        usersChart.data.labels = users.labels;
+        usersChart.data.datasets[0].data = users.data;
+        usersChart.update();
+    }
 
-  // Properties Chart
-  if (!propertiesChart) {
-    propertiesChart = new Chart(propertiesCanvas.getContext('2d'), {
-      type: 'bar',
-      data: {
-        labels: properties.labels,
-        datasets: [{
-          label: 'Properties',
-          data: properties.data,
-          backgroundColor: 'rgba(73, 115, 156, 0.5)',
-          borderColor: 'rgba(73, 115, 156, 1)',
-          borderWidth: 2,
-          fill: true,
-          tension: 0.4
-        }]
-      },
-      options: {
-        responsive: true,
-        plugins: { legend: { display: false } },
-        scales: { y: { beginAtZero: true } }
-      }
-    });
-  } else {
-    propertiesChart.data.labels = properties.labels;
-    propertiesChart.data.datasets[0].data = properties.data;
-    propertiesChart.update();
-  }
+    // Properties Chart
+    if (!propertiesChart) {
+        propertiesChart = new Chart(propertiesCanvas.getContext('2d'), {
+            type: 'bar',
+            data: {
+                labels: properties.labels,
+                datasets: [{
+                    label: 'Properties',
+                    data: properties.data,
+                    backgroundColor: 'rgba(73, 115, 156, 0.5)',
+                    borderColor: 'rgba(73, 115, 156, 1)',
+                    borderWidth: 2,
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true } }
+            }
+        });
+    } else {
+        propertiesChart.data.labels = properties.labels;
+        propertiesChart.data.datasets[0].data = properties.data;
+        propertiesChart.update();
+    }
 
-  // Revenue Chart
-  if (!revenueChart) {
-    revenueChart = new Chart(revenueCanvas.getContext('2d'), {
-      type: 'line',
-      data: {
-        labels: revenue.labels,
-        datasets: [{
-          label: 'Revenue ($)',
-          data: revenue.data,
-          backgroundColor: 'rgba(255, 206, 86, 0.5)',
-          borderColor: 'rgba(255, 206, 86, 1)',
-          borderWidth: 2,
-          fill: true,
-          tension: 0.4
-        }]
-      },
-      options: {
-        responsive: true,
-        plugins: { legend: { display: false } },
-        scales: { y: { beginAtZero: true } }
-      }
-    });
-  } else {
-    revenueChart.data.labels = revenue.labels;
-    revenueChart.data.datasets[0].data = revenue.data;
-    revenueChart.update();
-  }
+    // Revenue Chart
+    if (!revenueChart) {
+        revenueChart = new Chart(revenueCanvas.getContext('2d'), {
+            type: 'line',
+            data: {
+                labels: revenue.labels,
+                datasets: [{
+                    label: 'Revenue ($)',
+                    data: revenue.data,
+                    backgroundColor: 'rgba(255, 206, 86, 0.5)',
+                    borderColor: 'rgba(255, 206, 86, 1)',
+                    borderWidth: 2,
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true } }
+            }
+        });
+    } else {
+        revenueChart.data.labels = revenue.labels;
+        revenueChart.data.datasets[0].data = revenue.data;
+        revenueChart.update();
+    }
 }
 
 function renderUsersTable(users) {
@@ -310,7 +321,7 @@ function renderUsersTable(users) {
     // Create table container
     const tableContainer = document.createElement('div');
     tableContainer.className = 'shadow overflow-hidden border-b border-gray-200 sm:rounded-lg';
-    
+
     // Create table
     const tableEl = document.createElement('table');
     tableEl.className = 'min-w-full divide-y divide-gray-200';
@@ -336,14 +347,14 @@ function renderUsersTable(users) {
     users.forEach(user => {
         const row = document.createElement('tr');
         row.className = 'hover:bg-gray-50';
-        
+
         // Format role for display
-        const roleBadge = user.role === 'admin' ? 
+        const roleBadge = user.role === 'admin' ?
             '<span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800">Admin</span>' :
             user.role === 'commissioner' ?
-            '<span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-blue-100 text-blue-800">Commissioner</span>' :
-            '<span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">User</span>';
-        
+                '<span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-blue-100 text-blue-800">Commissioner</span>' :
+                '<span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">User</span>';
+
         // Action buttons
         const actions = `
             <div class="flex justify-end space-x-2">
@@ -357,7 +368,7 @@ function renderUsersTable(users) {
                 </button>
             </div>
         `;
-        
+
         row.innerHTML = `
             <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${user.id}</td>
             <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${user.first_name || ''} ${user.last_name || ''}</td>
@@ -375,7 +386,7 @@ function renderUsersTable(users) {
     tableEl.appendChild(tbody);
     tableContainer.appendChild(tableEl);
     table.appendChild(tableContainer);
-    
+
     // If no users, show message
     if (users.length === 0) {
         const emptyRow = document.createElement('div');
@@ -415,10 +426,9 @@ function renderPropertiesTable(properties) {
                         <td class="px-4 py-2">${prop.size}</td>
                         <td class="px-4 py-2">${prop.type}</td>
                         <td class="px-4 py-2">
-                            <span class="px-2 py-1 rounded text-xs ${
-                                prop.status === 'registered' ? 'bg-green-100 text-green-800' :
-                                'bg-yellow-100 text-yellow-800'
-                            }">${prop.status}</span>
+                            <span class="px-2 py-1 rounded text-xs ${prop.status === 'registered' ? 'bg-green-100 text-green-800' :
+            'bg-yellow-100 text-yellow-800'
+        }">${prop.status}</span>
                         </td>
                         <td class="px-4 py-2">
                             <button onclick="viewProperty(${prop.id})" class="text-blue-600 hover:underline mr-2">View</button>
@@ -462,11 +472,10 @@ function renderTransfersTable(transfers) {
                         <td class="px-4 py-2">${transfer.to_first_name || ''} ${transfer.to_last_name || ''} (${transfer.to_username || 'N/A'})</td>
                         <td class="px-4 py-2">${transfer.created_at ? new Date(transfer.created_at).toLocaleDateString() : 'N/A'}</td>
                         <td class="px-4 py-2">
-                            <span class="px-2 py-1 rounded text-xs ${
-                                transfer.status === 'approved' ? 'bg-green-100 text-green-800' :
-                                transfer.status === 'pending' ? 'bg-yellow-100 text-yellow-800' :
-                                'bg-gray-100 text-gray-800'
-                            }">${transfer.status || 'Unknown'}</span>
+                            <span class="px-2 py-1 rounded text-xs ${transfer.status === 'approved' ? 'bg-green-100 text-green-800' :
+            transfer.status === 'pending' ? 'bg-yellow-100 text-yellow-800' :
+                'bg-gray-100 text-gray-800'
+        }">${transfer.status || 'Unknown'}</span>
                         </td>
                     </tr>
                 `).join('')}
@@ -507,25 +516,25 @@ function showTab(tab) {
     document.querySelectorAll('.tab-content').forEach(content => {
         content.style.display = 'none';
     });
-    
+
     // Show the selected tab content
     const selectedTab = document.getElementById(tab);
     if (selectedTab) {
         selectedTab.style.display = 'block';
     }
-    
+
     // Update active tab styling
     document.querySelectorAll('.tab-button').forEach(button => {
         button.classList.remove('border-b-2', 'border-[#53d22c]', 'text-[#53d22c]');
         button.classList.add('text-gray-500', 'hover:text-gray-700');
     });
-    
+
     const activeButton = document.querySelector(`.tab-button[onclick*="showTab('${tab}')"]`);
     if (activeButton) {
         activeButton.classList.add('border-b-2', 'border-[#53d22c]', 'text-[#53d22c]');
         activeButton.classList.remove('text-gray-500', 'hover:text-gray-700');
     }
-    
+
     // If showing complaints tab, make sure to load complaints
     if (tab === 'complaints') {
         // Set a small timeout to ensure the tab is visible before rendering
@@ -556,7 +565,7 @@ async function renderComplaintsTable() {
         console.error('Complaints table container not found');
         return;
     }
-    
+
     // Show loading state
     container.innerHTML = `
         <div class="flex justify-center items-center h-64">
@@ -566,7 +575,7 @@ async function renderComplaintsTable() {
             </div>
         </div>
     `;
-    
+
     // Filter input with improved styling
     const filterHTML = `
         <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-100 mb-6">
@@ -663,11 +672,10 @@ async function renderComplaintsTable() {
                     <div class="flex-1 min-w-0">
                         <div class="flex items-center gap-2">
                             <h3 class="text-lg font-medium text-gray-900 truncate">${complaint.subject || 'No Subject'}</h3>
-                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                                complaint.status === 'resolved' 
-                                    ? 'bg-green-100 text-green-800' 
-                                    : 'bg-yellow-100 text-yellow-800'
-                            }">
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${complaint.status === 'resolved'
+            ? 'bg-green-100 text-green-800'
+            : 'bg-yellow-100 text-yellow-800'
+        }">
                                 ${complaint.status || 'pending'}
                             </span>
                         </div>
@@ -685,11 +693,10 @@ async function renderComplaintsTable() {
                     <div class="ml-4 flex-shrink-0 flex space-x-2">
                         <button 
                             onclick="markComplaintResolved(${complaint.id}, '${complaint.status === 'resolved' ? 'pending' : 'resolved'}')"
-                            class="inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded-full shadow-sm text-white ${
-                                complaint.status === 'resolved' 
-                                    ? 'bg-yellow-600 hover:bg-yellow-700' 
-                                    : 'bg-green-600 hover:bg-green-700'
-                            } focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
+                            class="inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded-full shadow-sm text-white ${complaint.status === 'resolved'
+            ? 'bg-yellow-600 hover:bg-yellow-700'
+            : 'bg-green-600 hover:bg-green-700'
+        } focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
                         >
                             ${complaint.status === 'resolved' ? 'Reopen' : 'Mark Resolved'}
                         </button>
@@ -719,28 +726,28 @@ async function renderComplaintsTable() {
     container.innerHTML = tableHTML;
     // Add filter event listeners
     document.getElementById('complaintsFilterBtn').onclick = () => {
-      complaintsFilterEmail = document.getElementById('complaintsFilterInput').value.trim();
-      renderComplaintsTable();
+        complaintsFilterEmail = document.getElementById('complaintsFilterInput').value.trim();
+        renderComplaintsTable();
     };
     document.getElementById('complaintsClearFilterBtn').onclick = () => {
-      complaintsFilterEmail = '';
-      renderComplaintsTable();
+        complaintsFilterEmail = '';
+        renderComplaintsTable();
     };
 }
 
 // Add global functions for actions
-window.deleteComplaint = async function(id) {
-  if (!confirm('Delete this complaint?')) return;
-  await fetch(`/api/complaints/${id}`, { method: 'DELETE' });
-  renderComplaintsTable();
+window.deleteComplaint = async function (id) {
+    if (!confirm('Delete this complaint?')) return;
+    await fetch(`/api/complaints/${id}`, { method: 'DELETE' });
+    renderComplaintsTable();
 }
-window.markComplaintResolved = async function(id, status) {
-  await fetch(`/api/complaints/${id}`, {
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ status })
-  });
-  renderComplaintsTable();
+window.markComplaintResolved = async function (id, status) {
+    await fetch(`/api/complaints/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status })
+    });
+    renderComplaintsTable();
 }
 
 // User management functions
@@ -797,12 +804,12 @@ async function changeUserRole(userId) {
         `;
         modal.setAttribute('role', 'dialog');
         document.body.appendChild(modal);
-        
+
         // Add global function for the confirm button
         window.confirmRoleChange = async (id) => {
             const roleSelect = document.getElementById('roleSelect');
             const newRole = roleSelect.value;
-            
+
             try {
                 const result = await API.changeUserRole(id, newRole);
                 console.log('Role change result:', result);
@@ -869,7 +876,7 @@ async function deleteUser(userId) {
         `;
         modal.setAttribute('role', 'dialog');
         document.body.appendChild(modal);
-        
+
         // Add global function for the confirm button
         window.confirmDelete = async (id) => {
             try {
@@ -968,13 +975,13 @@ function showPropertyModal(property) {
     // Parse JSON fields safely
     let ownerDetails = null;
     let documents = null;
-    
+
     try {
         ownerDetails = property.owner_details ? JSON.parse(property.owner_details) : null;
     } catch (e) {
         console.warn('Failed to parse owner_details:', e);
     }
-    
+
     try {
         documents = property.documents ? JSON.parse(property.documents) : null;
     } catch (e) {
@@ -1104,7 +1111,7 @@ function showPropertyModal(property) {
         </div>
     `;
     document.body.insertAdjacentHTML('beforeend', modalContent);
-    
+
     // Initialize map for commissioner review
     setTimeout(() => {
         initCommissionerPropertyMap(property);
@@ -1144,16 +1151,15 @@ function closeModal() {
 
 function showToast(message, type = 'success') {
     const toast = document.createElement('div');
-    toast.className = `fixed top-4 right-4 px-6 py-3 rounded-lg text-white font-medium z-50 transition-opacity duration-300 ${
-        type === 'success' ? 'bg-green-500' : 
-        type === 'error' ? 'bg-red-500' : 
-        type === 'warning' ? 'bg-yellow-500' : 
-        'bg-blue-500'
-    }`;
+    toast.className = `fixed top-4 right-4 px-6 py-3 rounded-lg text-white font-medium z-50 transition-opacity duration-300 ${type === 'success' ? 'bg-green-500' :
+            type === 'error' ? 'bg-red-500' :
+                type === 'warning' ? 'bg-yellow-500' :
+                    'bg-blue-500'
+        }`;
     toast.textContent = message;
-    
+
     document.body.appendChild(toast);
-    
+
     // Auto remove after 3 seconds
     setTimeout(() => {
         toast.style.opacity = '0';
@@ -1171,7 +1177,7 @@ function viewDocument(filename) {
         showToast('Document filename not available', 'error');
         return;
     }
-    
+
     // Open document in new tab with authentication
     const documentUrl = `/api/uploads/documents/${filename}`;
     window.open(documentUrl, '_blank');
@@ -1182,7 +1188,7 @@ async function approveProperty(propertyId) {
     if (!confirm('Are you sure you want to approve this property registration?')) {
         return;
     }
-    
+
     try {
         const response = await fetch(`/api/properties/${propertyId}/approve`, {
             method: 'POST',
@@ -1190,9 +1196,9 @@ async function approveProperty(propertyId) {
                 'Content-Type': 'application/json'
             }
         });
-        
+
         const result = await response.json();
-        
+
         if (result.success) {
             showToast('Property approved successfully', 'success');
             closeModal();
@@ -1211,11 +1217,11 @@ async function approveProperty(propertyId) {
 async function rejectProperty(propertyId) {
     const reason = prompt('Please provide a reason for rejection (optional):');
     if (reason === null) return; // User cancelled
-    
+
     if (!confirm('Are you sure you want to reject this property registration?')) {
         return;
     }
-    
+
     try {
         const response = await fetch(`/api/properties/${propertyId}/reject`, {
             method: 'POST',
@@ -1224,9 +1230,9 @@ async function rejectProperty(propertyId) {
             },
             body: JSON.stringify({ reason: reason || 'No reason provided' })
         });
-        
+
         const result = await response.json();
-        
+
         if (result.success) {
             showToast('Property rejected', 'warning');
             closeModal();
@@ -1247,17 +1253,17 @@ let commissionerPropertyMap = null;
 function initCommissionerPropertyMap(property) {
     const mapElement = document.getElementById('commissionerPropertyMap');
     if (!mapElement) return;
-    
+
     // Clear any existing map and reset container
     if (commissionerPropertyMap) {
         commissionerPropertyMap.remove();
         commissionerPropertyMap = null;
     }
-    
+
     // Clear the map container HTML to prevent reuse issues
     mapElement.innerHTML = '';
     mapElement._leaflet_id = null;
-    
+
     // Parse GPS coordinates/map data if available
     let mapData = null;
     try {
@@ -1265,11 +1271,11 @@ function initCommissionerPropertyMap(property) {
     } catch (e) {
         console.warn('Could not parse GPS coordinates:', e);
     }
-    
+
     // Initialize map with default or stored coordinates
     const defaultCoords = mapData && mapData.center ? [mapData.center.lat, mapData.center.lng] : [6.5244, -3.3792];
     const defaultZoom = mapData && mapData.zoom ? mapData.zoom : 13;
-    
+
     try {
         commissionerPropertyMap = L.map('commissionerPropertyMap').setView(defaultCoords, defaultZoom);
     } catch (error) {
@@ -1279,14 +1285,14 @@ function initCommissionerPropertyMap(property) {
         mapElement._leaflet_id = null;
         commissionerPropertyMap = L.map('commissionerPropertyMap').setView(defaultCoords, defaultZoom);
     }
-    
+
     // Add tile layer
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '© OpenStreetMap contributors'
     }).addTo(commissionerPropertyMap);
-    
+
     let hasMapData = false;
-    
+
     // Display property boundaries if available
     if (mapData) {
         // Add markers
@@ -1302,7 +1308,7 @@ function initCommissionerPropertyMap(property) {
                         shadowSize: [41, 41]
                     })
                 }).addTo(commissionerPropertyMap)
-                  .bindPopup(`
+                    .bindPopup(`
                     <div class="text-center">
                         <b>${property.address}</b><br>
                         <span class="text-sm text-gray-600">Property Marker</span><br>
@@ -1312,13 +1318,13 @@ function initCommissionerPropertyMap(property) {
             });
             hasMapData = true;
         }
-        
+
         // Add property boundaries with enhanced styling for commissioner review
         if (mapData.boundaries && mapData.boundaries.length > 0) {
             mapData.boundaries.forEach(boundary => {
                 if (boundary.type === 'polygon' && boundary.coordinates) {
                     const latLngs = boundary.coordinates.map(coord => [coord.lat, coord.lng]);
-                    
+
                     const polygon = L.polygon(latLngs, {
                         color: '#53d22c',
                         fillColor: '#53d22c',
@@ -1326,7 +1332,7 @@ function initCommissionerPropertyMap(property) {
                         weight: 3,
                         dashArray: '5, 5' // Dashed line for commissioner review
                     }).addTo(commissionerPropertyMap);
-                    
+
                     polygon.bindPopup(`
                         <div class="text-center">
                             <b>${property.address}</b><br>
@@ -1336,20 +1342,20 @@ function initCommissionerPropertyMap(property) {
                             <span class="text-xs text-purple-600">Status: ${property.status.replace('_', ' ').toUpperCase()}</span>
                         </div>
                     `);
-                    
+
                     // Fit map to boundary with padding
                     commissionerPropertyMap.fitBounds(polygon.getBounds(), { padding: [30, 30] });
                 }
             });
             hasMapData = true;
         }
-        
+
         // If we have map data, center on it
         if (hasMapData && mapData.center) {
             commissionerPropertyMap.setView([mapData.center.lat, mapData.center.lng], mapData.zoom || 16);
         }
     }
-    
+
     // Fallback: Try to geocode the address if no map data is available
     if (!hasMapData && property.address) {
         fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(property.address)}`)
@@ -1358,7 +1364,7 @@ function initCommissionerPropertyMap(property) {
                 if (data && data.length > 0) {
                     const { lat, lon } = data[0];
                     commissionerPropertyMap.setView([lat, lon], 15);
-                    
+
                     // Add a marker for the geocoded address
                     L.marker([lat, lon], {
                         icon: new L.Icon({
@@ -1370,7 +1376,7 @@ function initCommissionerPropertyMap(property) {
                             shadowSize: [41, 41]
                         })
                     }).addTo(commissionerPropertyMap)
-                      .bindPopup(`
+                        .bindPopup(`
                         <div class="text-center">
                             <b>${property.address}</b><br>
                             <span class="text-sm text-gray-600">Approximate Location</span><br>
@@ -1378,15 +1384,15 @@ function initCommissionerPropertyMap(property) {
                             <span class="text-xs text-red-600">⚠️ No boundary data provided</span>
                         </div>
                       `)
-                      .openPopup();
+                        .openPopup();
                 }
             })
             .catch(error => console.error('Error geocoding address:', error));
     }
-    
+
     // Add enhanced legend for commissioner review
     const legend = L.control({ position: 'bottomright' });
-    legend.onAdd = function(map) {
+    legend.onAdd = function (map) {
         const div = L.DomUtil.create('div', 'leaflet-control-legend');
         div.innerHTML = `
             <div class="bg-white p-3 rounded shadow-lg text-xs border">
@@ -1417,10 +1423,10 @@ function initCommissionerPropertyMap(property) {
         return div;
     };
     legend.addTo(commissionerPropertyMap);
-    
+
     // Add measurement tools for commissioner
     const measureControl = L.control({ position: 'topleft' });
-    measureControl.onAdd = function(map) {
+    measureControl.onAdd = function (map) {
         const div = L.DomUtil.create('div', 'leaflet-control-measure');
         div.innerHTML = `
             <div class="bg-white p-2 rounded shadow-lg">
@@ -1435,10 +1441,10 @@ function initCommissionerPropertyMap(property) {
                 </button>
             </div>
         `;
-        
+
         // Prevent map interaction when using controls
         L.DomEvent.disableClickPropagation(div);
-        
+
         return div;
     };
     measureControl.addTo(commissionerPropertyMap);

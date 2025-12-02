@@ -26,7 +26,7 @@ async function loadDashboardData() {
     try {
         const user = await checkAuthOrRedirect();
         if (!user) return;
-        
+
         // Use getMyProperties for consistency
         const [propertiesResult, transfersResult] = await Promise.all([
             API.getMyProperties(),
@@ -110,7 +110,7 @@ async function openPropertyModal(property) {
     document.getElementById('modal-address').textContent = property.address || 'Not specified';
     document.getElementById('modal-size').textContent = property.size || 'Not specified';
     document.getElementById('modal-type').textContent = property.type || 'Not specified';
-    
+
     // Handle property description
     const descriptionContainer = document.getElementById('modal-description-container');
     const descriptionElement = document.getElementById('modal-description');
@@ -120,16 +120,16 @@ async function openPropertyModal(property) {
     } else {
         descriptionContainer.classList.add('hidden');
     }
-    
+
     // Format status with appropriate color
     const statusElement = document.getElementById('modal-status');
     statusElement.textContent = property.status || 'Not specified';
-    statusElement.className = 'text-sm font-medium ' + 
+    statusElement.className = 'text-sm font-medium ' +
         (property.status === 'registered' ? 'text-green-600' : 'text-yellow-600');
-    
+
     // Format date if available
     const dateRegistered = property.date_registered || property.created_at;
-    document.getElementById('modal-date').textContent = dateRegistered ? 
+    document.getElementById('modal-date').textContent = dateRegistered ?
         new Date(dateRegistered).toLocaleDateString() : 'Not available';
 
     // Handle enhanced owner details from multi-step form
@@ -218,7 +218,7 @@ async function openPropertyModal(property) {
         if (documents.sitePlan) {
             const sitePlanName = document.getElementById('modal-site-plan-name');
             const sitePlanView = document.getElementById('modal-site-plan-view');
-            
+
             sitePlanName.textContent = documents.sitePlan.originalName || documents.sitePlan.filename;
             sitePlanView.onclick = () => viewDocument(documents.sitePlan.filename);
             sitePlanContainer.classList.remove('hidden');
@@ -231,7 +231,7 @@ async function openPropertyModal(property) {
         if (documents.indenture) {
             const indentureName = document.getElementById('modal-indenture-name');
             const indentureView = document.getElementById('modal-indenture-view');
-            
+
             indentureName.textContent = documents.indenture.originalName || documents.indenture.filename;
             indentureView.onclick = () => viewDocument(documents.indenture.filename);
             indentureContainer.classList.remove('hidden');
@@ -250,13 +250,13 @@ async function openPropertyModal(property) {
     } else {
         documentsContainer.classList.add('hidden');
     }
-    
+
     // Set owner information
     try {
         // First try to get the latest user data from the server
         const userResponse = await API.getCurrentUser();
         const user = userResponse || JSON.parse(localStorage.getItem('user') || '{}');
-        
+
         // If property has an owner_id and it's different from current user, fetch that user's data
         let ownerData = user;
         if (property.owner_id && property.owner_id !== user.id) {
@@ -265,14 +265,14 @@ async function openPropertyModal(property) {
                 ownerData = { ...ownerData, ...ownerResponse };
             }
         }
-        
+
         // Format owner's full name
         const firstName = ownerData.first_name || ownerData.firstName || '';
         const lastName = ownerData.last_name || ownerData.lastName || '';
-        const fullName = (firstName || lastName) 
-            ? `${firstName} ${lastName}`.trim() 
+        const fullName = (firstName || lastName)
+            ? `${firstName} ${lastName}`.trim()
             : (ownerData.username || 'Not available');
-            
+
         // Update the DOM with owner information
         document.getElementById('modal-owner').textContent = fullName;
         document.getElementById('modal-contact').textContent = ownerData.email || 'Not available';
@@ -280,22 +280,22 @@ async function openPropertyModal(property) {
         console.error('Error fetching owner information:', error);
         // Fallback to local storage if API call fails
         const user = JSON.parse(localStorage.getItem('user') || '{}');
-        const fullName = user.first_name && user.last_name 
-            ? `${user.first_name} ${user.last_name}` 
+        const fullName = user.first_name && user.last_name
+            ? `${user.first_name} ${user.last_name}`
             : (user.username || 'Not available');
-            
+
         document.getElementById('modal-owner').textContent = fullName;
         document.getElementById('modal-contact').textContent = user.email || 'Not available';
     }
-    
+
     // Show/hide certificate link based on status and approval
     const certificateLink = document.getElementById('certificate-link');
     const isRegistered = property.status === 'registered';
     const isApproved = property.approved_by_commissioner === true || property.status === 'registered';
-    
+
     if (isRegistered && isApproved) {
         certificateLink.classList.remove('hidden');
-        
+
         // Add click handler to show certificate modal
         certificateLink.onclick = (e) => {
             e.preventDefault();
@@ -305,12 +305,12 @@ async function openPropertyModal(property) {
     } else {
         certificateLink.classList.add('hidden');
     }
-    
+
     // Initialize map
     setTimeout(() => {
         initPropertyMap(property);
     }, 100);
-    
+
     // Show modal
     modal.classList.remove('hidden');
     document.body.classList.add('overflow-hidden');
@@ -320,13 +320,13 @@ async function openPropertyModal(property) {
 function initPropertyMap(property) {
     const mapElement = document.getElementById('modal-map');
     if (!mapElement) return;
-    
+
     // Clear any existing map
     if (propertyMap) {
         propertyMap.remove();
         propertyMap = null;
     }
-    
+
     // Parse GPS coordinates/map data if available
     let mapData = null;
     try {
@@ -334,20 +334,20 @@ function initPropertyMap(property) {
     } catch (e) {
         console.warn('Could not parse GPS coordinates:', e);
     }
-    
+
     // Initialize map with default or stored coordinates
     const defaultCoords = mapData && mapData.center ? [mapData.center.lat, mapData.center.lng] : [6.5244, -3.3792];
     const defaultZoom = mapData && mapData.zoom ? mapData.zoom : 13;
-    
+
     propertyMap = L.map('modal-map').setView(defaultCoords, defaultZoom);
-    
+
     // Add tile layer
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '© OpenStreetMap contributors'
     }).addTo(propertyMap);
-    
+
     let hasMapData = false;
-    
+
     // Display property boundaries if available
     if (mapData) {
         // Add markers
@@ -363,24 +363,24 @@ function initPropertyMap(property) {
                         shadowSize: [41, 41]
                     })
                 }).addTo(propertyMap)
-                  .bindPopup(`<b>${property.address}</b><br>Property Marker`);
+                    .bindPopup(`<b>${property.address}</b><br>Property Marker`);
             });
             hasMapData = true;
         }
-        
+
         // Add property boundaries
         if (mapData.boundaries && mapData.boundaries.length > 0) {
             mapData.boundaries.forEach(boundary => {
                 if (boundary.type === 'polygon' && boundary.coordinates) {
                     const latLngs = boundary.coordinates.map(coord => [coord.lat, coord.lng]);
-                    
+
                     const polygon = L.polygon(latLngs, {
                         color: '#53d22c',
                         fillColor: '#53d22c',
                         fillOpacity: 0.3,
                         weight: 3
                     }).addTo(propertyMap);
-                    
+
                     polygon.bindPopup(`
                         <div class="text-center">
                             <b>${property.address}</b><br>
@@ -389,20 +389,20 @@ function initPropertyMap(property) {
                             <span class="text-xs text-blue-600">Type: ${property.type}</span>
                         </div>
                     `);
-                    
+
                     // Fit map to boundary
                     propertyMap.fitBounds(polygon.getBounds(), { padding: [20, 20] });
                 }
             });
             hasMapData = true;
         }
-        
+
         // If we have map data, center on it
         if (hasMapData && mapData.center) {
             propertyMap.setView([mapData.center.lat, mapData.center.lng], mapData.zoom || 16);
         }
     }
-    
+
     // Fallback: Try to geocode the address if no map data is available
     if (!hasMapData && property.address) {
         fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(property.address)}`)
@@ -411,7 +411,7 @@ function initPropertyMap(property) {
                 if (data && data.length > 0) {
                     const { lat, lon } = data[0];
                     propertyMap.setView([lat, lon], 15);
-                    
+
                     // Add a marker for the geocoded address
                     L.marker([lat, lon], {
                         icon: new L.Icon({
@@ -423,22 +423,22 @@ function initPropertyMap(property) {
                             shadowSize: [41, 41]
                         })
                     }).addTo(propertyMap)
-                      .bindPopup(`
+                        .bindPopup(`
                         <div class="text-center">
                             <b>${property.address}</b><br>
                             <span class="text-sm text-gray-600">Approximate Location</span><br>
                             <span class="text-xs text-yellow-600">No boundary data available</span>
                         </div>
                       `)
-                      .openPopup();
+                        .openPopup();
                 }
             })
             .catch(error => console.error('Error geocoding address:', error));
     }
-    
+
     // Add a legend to the map
     const legend = L.control({ position: 'bottomright' });
-    legend.onAdd = function(map) {
+    legend.onAdd = function (map) {
         const div = L.DomUtil.create('div', 'leaflet-control-legend');
         div.innerHTML = `
             <div class="bg-white p-2 rounded shadow-lg text-xs">
@@ -462,13 +462,13 @@ function initPropertyMap(property) {
 function closePropertyModal() {
     const modal = document.getElementById('propertyModal');
     if (!modal) return;
-    
+
     // Clear map
     if (propertyMap) {
         propertyMap.remove();
         propertyMap = null;
     }
-    
+
     // Hide modal
     modal.classList.add('hidden');
     document.body.classList.remove('overflow-hidden');
@@ -497,12 +497,12 @@ function generateBarcode(containerId, text) {
         // Clear previous barcode if any
         const container = document.getElementById(containerId);
         if (!container) return;
-        
+
         // Create canvas for barcode
         const canvas = document.createElement('canvas');
         container.innerHTML = '';
         container.appendChild(canvas);
-        
+
         // Generate barcode
         JsBarcode(canvas, text, {
             format: 'CODE128',
@@ -531,7 +531,7 @@ async function showCertificateModal(property) {
         // Get the latest user data from the server
         const userResponse = await API.getCurrentUser();
         const user = userResponse || JSON.parse(localStorage.getItem('user') || '{}');
-        
+
         // If we couldn't get user data, try to get it from the property if available
         let propertyOwner = user;
         if (property.owner_id) {
@@ -544,18 +544,18 @@ async function showCertificateModal(property) {
         const currentDate = new Date();
         const validUntil = new Date();
         validUntil.setFullYear(currentDate.getFullYear() + 1);
-        
+
         // Generate certificate ID and verification code
         const certificateId = `LC-${generateRandomString(4)}-${generateRandomString(4)}-${generateRandomString(4)}`;
         const verificationCode = `VC-${generateRandomString(6)}`;
-        
+
         // Format dates to match the property modal's format
         const formattedCurrentDate = new Date().toLocaleDateString();
         const formattedValidUntil = validUntil.toLocaleDateString();
         // Use the same date source and format as in the property modal
         const dateRegistered = property.date_registered || property.created_at || new Date();
         const formattedRegistrationDate = dateRegistered ? new Date(dateRegistered).toLocaleDateString() : new Date().toLocaleDateString();
-        
+
         // Populate certificate data
         document.getElementById('certificate-id').textContent = certificateId;
         document.getElementById('cert-property-id').textContent = property.property_id || 'N/A';
@@ -563,31 +563,31 @@ async function showCertificateModal(property) {
         document.getElementById('cert-size').textContent = property.size ? `${property.size} sqm` : 'Not specified';
         document.getElementById('cert-type').textContent = property.type || 'Not specified';
         document.getElementById('cert-date').textContent = formattedRegistrationDate;
-        
+
         // Owner information - use the most complete data available
         const firstName = propertyOwner.first_name || propertyOwner.firstName || '';
         const lastName = propertyOwner.last_name || propertyOwner.lastName || '';
         const username = propertyOwner.username || '';
         const email = propertyOwner.email || '';
-        
-        const fullName = (firstName || lastName) 
-            ? `${firstName} ${lastName}`.trim() 
+
+        const fullName = (firstName || lastName)
+            ? `${firstName} ${lastName}`.trim()
             : (username || 'Property Owner');
-        
+
         // Update the DOM with user data
         ownerNameElement.textContent = fullName;
         ownerEmailElement.textContent = email || 'Email not available';
-        
+
         // Certificate metadata
         document.getElementById('cert-issue-date').textContent = formattedCurrentDate;
         document.getElementById('verification-code').textContent = verificationCode;
         document.getElementById('valid-until').textContent = formattedValidUntil;
-        
+
         // LandChain signature is now static in the HTML
-        
+
         // Generate barcode using the certificate ID
         generateBarcode('barcode-image', certificateId);
-        
+
         // Show modal
         modal.classList.remove('hidden');
         document.body.style.overflow = 'hidden';
@@ -597,13 +597,13 @@ async function showCertificateModal(property) {
         const user = JSON.parse(localStorage.getItem('user') || '{}');
         const ownerNameElement = document.getElementById('cert-owner-name');
         const ownerEmailElement = document.getElementById('cert-owner-email');
-        
-        ownerNameElement.textContent = user.first_name && user.last_name 
-            ? `${user.first_name} ${user.last_name}` 
+
+        ownerNameElement.textContent = user.first_name && user.last_name
+            ? `${user.first_name} ${user.last_name}`
             : (user.username || 'Property Owner');
-            
+
         ownerEmailElement.textContent = user.email || 'Email not available';
-        
+
         // Show modal even if there was an error
         modal.classList.remove('hidden');
         document.body.style.overflow = 'hidden';
@@ -626,7 +626,7 @@ async function downloadCertificate() {
         if (!element) {
             throw new Error('Certificate content not found');
         }
-        
+
         // Show loading state
         const originalText = document.querySelector('button[onclick="downloadCertificate()"]').innerHTML;
         const downloadBtn = document.querySelector('button[onclick="downloadCertificate()"]');
@@ -638,23 +638,23 @@ async function downloadCertificate() {
             </svg>
             Generating PDF...
         `;
-        
+
         // Import html2pdf.js dynamically
         const { default: html2pdf } = await import('https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js');
-        
+
         // Get current date for filename
         const today = new Date();
         const dateStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
-        
+
         // Clone the element to avoid affecting the original
         const elementToPrint = element.cloneNode(true);
-        
+
         // Remove buttons from the cloned element
         const buttons = elementToPrint.querySelector('.bg-gray-50');
         if (buttons) {
             buttons.remove();
         }
-        
+
         // Add print-specific styles
         const style = document.createElement('style');
         style.textContent = `
@@ -679,13 +679,13 @@ async function downloadCertificate() {
             }
         `;
         elementToPrint.appendChild(style);
-        
+
         // Generate PDF
         const opt = {
             margin: 10,
             filename: `LandChain_Certificate_${dateStr}.pdf`,
             image: { type: 'jpeg', quality: 0.98 },
-            html2canvas: { 
+            html2canvas: {
                 scale: 2,
                 useCORS: true,
                 logging: true,
@@ -693,23 +693,23 @@ async function downloadCertificate() {
             },
             jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
         };
-        
+
         // Create a temporary container for the PDF generation
         const tempContainer = document.createElement('div');
         tempContainer.style.position = 'absolute';
         tempContainer.style.left = '-9999px';
         tempContainer.appendChild(elementToPrint);
         document.body.appendChild(tempContainer);
-        
+
         // Generate and download the PDF
         await html2pdf().set(opt).from(elementToPrint).save();
-        
+
         // Clean up
         document.body.removeChild(tempContainer);
-        
+
         // Show success message
         showToast('Certificate downloaded successfully', 'success');
-        
+
     } catch (error) {
         console.error('Error generating PDF:', error);
         showToast('Failed to generate PDF. Please try again.', 'error');
@@ -735,16 +735,16 @@ function printCertificate() {
         if (!element) {
             throw new Error('Certificate content not found');
         }
-        
+
         // Clone the element to avoid affecting the original
         const elementToPrint = element.cloneNode(true);
-        
+
         // Remove buttons from the cloned element
         const buttons = elementToPrint.querySelector('.bg-gray-50');
         if (buttons) {
             buttons.remove();
         }
-        
+
         // Add print-specific styles
         const style = document.createElement('style');
         style.textContent = `
@@ -769,7 +769,7 @@ function printCertificate() {
             }
         `;
         elementToPrint.appendChild(style);
-        
+
         // Create a temporary container for printing
         const printWindow = window.open('', '_blank');
         printWindow.document.write(`
@@ -798,7 +798,7 @@ function printCertificate() {
             </html>
         `);
         printWindow.document.close();
-        
+
     } catch (error) {
         console.error('Error printing certificate:', error);
         showToast('Failed to open print dialog. Please try again.', 'error');
@@ -808,17 +808,17 @@ function printCertificate() {
 document.addEventListener('DOMContentLoaded', () => {
     // Close property modal when clicking outside content
     const modal = document.getElementById('propertyModal');
-    
+
     // Close certificate modal when clicking close button or outside content
     const certificateModal = document.getElementById('certificateModal');
     const closeButtons = document.querySelectorAll('.close-certificate-modal');
-    
+
     closeButtons.forEach(button => {
         button.addEventListener('click', () => {
             closeCertificateModal();
         });
     });
-    
+
     // Close modal when clicking outside content
     if (certificateModal) {
         certificateModal.addEventListener('click', (e) => {
@@ -827,7 +827,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     }
-    
+
     // Close modal when pressing Escape key
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
@@ -840,7 +840,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 closePropertyModal();
             }
         });
-        
+
         // Close on Escape key
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
@@ -889,7 +889,7 @@ function renderUserProperties(properties) {
         const isRegistered = property.status === 'registered';
         const isApproved = property.approved_by_commissioner === true;
         const showCertificate = isRegistered && isApproved;
-        
+
         propertiesHTML += `
             <tr class="hover:bg-gray-50">
                 <td class="px-6 py-4 whitespace-nowrap">
@@ -911,8 +911,11 @@ function renderUserProperties(properties) {
                     </div>
                 </td>
                 <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                    <button onclick="openPropertyModal(${JSON.stringify(property).replace(/"/g, '&quot;')})" class="text-indigo-600 hover:text-indigo-900 focus:outline-none">
+                    <button onclick="openPropertyModal(${JSON.stringify(property).replace(/"/g, '&quot;')})" class="text-indigo-600 hover:text-indigo-900 focus:outline-none mr-4">
                         View
+                    </button>
+                    <button onclick="deleteProperty('${property.property_id}', '${property.status}', '${property.address}')" class="text-red-600 hover:text-red-900 focus:outline-none">
+                        Delete
                     </button>
                 </td>
             </tr>
@@ -936,8 +939,63 @@ function viewDocument(filename) {
         showToast('Document not available', 'error');
         return;
     }
-    
+
     // Open document in new tab/window
     const documentUrl = `/api/uploads/documents/${filename}`;
     window.open(documentUrl, '_blank');
+}
+
+// Function to delete property
+async function deleteProperty(propertyId, status, address) {
+    if (!confirm(`Are you sure you want to delete this property (${propertyId})? This action cannot be undone.`)) {
+        return;
+    }
+
+    try {
+        // If property is registered, we need to unregister it on blockchain first
+        if (status === 'registered') {
+            showToast('Finding property on blockchain...', 'info');
+
+            // Get land ID from blockchain using address
+            const landId = await window.Blockchain.getLandIdByLocation(address);
+
+            if (!landId) {
+                showToast('Property not found on blockchain. Deleting from database only...', 'warning');
+            } else {
+                showToast('Unregistering from blockchain...', 'info');
+
+                // Call blockchain to unregister
+                const result = await window.Blockchain.unregisterLand(landId);
+
+                if (!result.success) {
+                    showToast('Blockchain unregister failed: ' + result.error, 'error');
+                    return;
+                }
+
+                showToast('Unregistered from blockchain!', 'success');
+            }
+        }
+
+        // Delete from database
+        showToast('Deleting from database...', 'info');
+        const response = await fetch(`/api/properties/${propertyId}`, {
+            method: 'DELETE',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+            showToast('Property deleted successfully!', 'success');
+            // Reload dashboard
+            await loadDashboardData();
+        } else {
+            showToast('Failed to delete property: ' + data.error, 'error');
+        }
+    } catch (error) {
+        console.error('Error deleting property:', error);
+        showToast('Error deleting property: ' + error.message, 'error');
+    }
 }
