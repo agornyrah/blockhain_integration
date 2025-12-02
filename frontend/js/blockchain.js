@@ -337,15 +337,20 @@ const Blockchain = {
   },
 
   async getLandIdByLocation(location) {
-    if (!this.contract) await this.init();
+    if (!this.contract) {
+      const success = await this.init();
+      if (!success) return null;
+    }
     try {
       const count = await this.contract.landCount();
       const total = count.toNumber();
+      const searchLocation = location.trim().toLowerCase();
 
       for (let i = 1; i <= total; i++) {
         const land = await this.contract.getLand(i);
         // land is [owner, location, size, isRegistered]
-        if (land[1] === location) {
+        // Compare locations case-insensitively and trimmed
+        if (land[1].trim().toLowerCase() === searchLocation) {
           return i;
         }
       }
@@ -354,6 +359,71 @@ const Blockchain = {
       console.error("Error finding land by location:", error);
       return null;
     }
+  },
+
+  // Get current network information
+  async getNetwork() {
+    if (!window.ethereum) return null;
+    try {
+      const provider = new ethers.providers.Web3Provider(window.ethereum);
+      const network = await provider.getNetwork();
+      return network;
+    } catch (error) {
+      console.error("Error getting network:", error);
+      return null;
+    }
+  },
+
+  // Get blockchain explorer URL for transaction hash
+  getExplorerUrl(txHash) {
+    if (!txHash) return null;
+
+    // Get network from Metamask
+    if (window.ethereum && window.ethereum.chainId) {
+      const chainId = parseInt(window.ethereum.chainId, 16);
+
+      switch (chainId) {
+        case 1: // Ethereum Mainnet
+          return `https://etherscan.io/tx/${txHash}`;
+        case 11155111: // Sepolia Testnet
+          return `https://sepolia.etherscan.io/tx/${txHash}`;
+        case 5: // Goerli Testnet (deprecated but still used)
+          return `https://goerli.etherscan.io/tx/${txHash}`;
+        case 31337: // Hardhat Local
+        default:
+          // For local network, return null (will just show hash)
+          return null;
+      }
+    }
+    return null;
+  },
+
+  // Get network name for display
+  getNetworkName() {
+    if (window.ethereum && window.ethereum.chainId) {
+      const chainId = parseInt(window.ethereum.chainId, 16);
+
+      switch (chainId) {
+        case 1:
+          return 'Ethereum Mainnet';
+        case 11155111:
+          return 'Sepolia Testnet';
+        case 5:
+          return 'Goerli Testnet';
+        case 31337:
+          return 'Hardhat Local';
+        default:
+          return `Unknown Network (${chainId})`;
+      }
+    }
+    return 'Unknown';
+  },
+
+  // Format transaction hash for display (shortened)
+  formatTxHash(txHash) {
+    if (!txHash) return 'N/A';
+    if (txHash.length < 20) return txHash;
+    return `${txHash.substring(0, 6)}...${txHash.substring(txHash.length - 4)}`;
   }
 };
 

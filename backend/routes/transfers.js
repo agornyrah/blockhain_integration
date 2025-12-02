@@ -6,8 +6,8 @@ const router = express.Router();
 
 // --- Direct Property Transfer ---
 router.post('/direct', requireAuth, async (req, res) => {
-  const { property_id, to_user_id } = req.body;
-  
+  const { property_id, to_user_id, tx_hash } = req.body;
+
   if (!property_id || !to_user_id) {
     return res.status(400).json({ success: false, error: 'Missing required fields' });
   }
@@ -65,9 +65,9 @@ router.post('/direct', requireAuth, async (req, res) => {
     await new Promise((resolve, reject) => {
       db.run(
         `INSERT INTO transfers 
-         (property_id, from_user_id, to_user_id, status, approved_at)
-         VALUES (?, ?, ?, ?, CURRENT_TIMESTAMP)`,
-        [property_id, req.session.user.id, to_user_id, 'completed'],
+         (property_id, from_user_id, to_user_id, status, approved_at, blockchain_tx_hash)
+         VALUES (?, ?, ?, ?, CURRENT_TIMESTAMP, ?)`,
+        [property_id, req.session.user.id, to_user_id, 'completed', tx_hash || null],
         (err) => {
           if (err) return reject(err);
           resolve();
@@ -95,8 +95,8 @@ router.post('/direct', requireAuth, async (req, res) => {
       });
     });
 
-    res.json({ 
-      success: true, 
+    res.json({
+      success: true,
       message: 'Property transferred successfully'
     });
 
@@ -105,11 +105,11 @@ router.post('/direct', requireAuth, async (req, res) => {
     await new Promise((resolve) => {
       db.run('ROLLBACK', () => resolve());
     });
-    
+
     console.error('Error in direct transfer:', error);
-    res.status(500).json({ 
-      success: false, 
-      error: error.message || 'Failed to process transfer' 
+    res.status(500).json({
+      success: false,
+      error: error.message || 'Failed to process transfer'
     });
   }
 });
@@ -143,43 +143,43 @@ router.get('/my', requireAuth, (req, res) => {
             WHERE t.from_user_id = ? OR t.to_user_id = ?
             ORDER BY t.created_at DESC`,
     [req.session.user.id, req.session.user.id], (err, transfers) => {
-    if (err) return res.status(500).json({ success: false, error: err.message });
-    res.json({ success: true, transfers });
-  });
+      if (err) return res.status(500).json({ success: false, error: err.message });
+      res.json({ success: true, transfers });
+    });
 });
 
 // --- Create Transfer Request (Traditional with Commissioner Approval) ---
 router.post('/', requireAuth, (req, res) => {
   const { property_id, to_user_id } = req.body;
   if (!property_id || !to_user_id) return res.status(400).json({ success: false, error: 'Missing fields' });
-  
+
   // Check if this is a blockchain transfer (should use /direct endpoint instead)
   if (req.body.tx_hash) {
-    return res.status(400).json({ 
-      success: false, 
-      error: 'Use /api/transfers/direct for blockchain transfers' 
+    return res.status(400).json({
+      success: false,
+      error: 'Use /api/transfers/direct for blockchain transfers'
     });
   }
-  
+
   db.get('SELECT * FROM properties WHERE property_id = ?', [property_id], (err, property) => {
     if (err || !property) return res.status(404).json({ success: false, error: 'Property not found' });
     if (property.owner_id !== req.session.user.id) return res.status(403).json({ success: false, error: 'Not the owner' });
     if (property.status !== 'registered') return res.status(400).json({ success: false, error: 'Property must be registered to transfer' });
-    
+
     // Check for pending transfers (both traditional and blockchain)
-    db.get('SELECT * FROM transfers WHERE property_id = ? AND (status = ? OR blockchain_status = ?)', 
-      [property_id, 'pending', 'pending'], 
+    db.get('SELECT * FROM transfers WHERE property_id = ? AND (status = ? OR blockchain_status = ?)',
+      [property_id, 'pending', 'pending'],
       (err, existingTransfer) => {
         if (existingTransfer) {
-          return res.status(400).json({ 
-            success: false, 
-            error: 'A pending transfer already exists for this property.' 
+          return res.status(400).json({
+            success: false,
+            error: 'A pending transfer already exists for this property.'
           });
         }
-        
+
         db.get('SELECT * FROM users WHERE id = ?', [to_user_id], (err, toUser) => {
           if (err || !toUser) return res.status(404).json({ success: false, error: 'Recipient user not found' });
-          
+
           db.run('INSERT INTO transfers (property_id, from_user_id, to_user_id, status, blockchain_status) VALUES (?, ?, ?, ?, ?)',
             [property_id, req.session.user.id, to_user_id, 'pending', 'not_applicable'],
             function (err) {

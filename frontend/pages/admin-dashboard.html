@@ -1,194 +1,214 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="" />
-    <link
-      rel="stylesheet"
-      as="style"
-      onload="this.rel='stylesheet'"
-      href="https://fonts.googleapis.com/css2?display=swap&amp;family=Manrope%3Awght%40400%3B500%3B700%3B800&amp;family=Noto+Sans%3Awght%40400%3B500%3B700%3B900"
-    />
 
-    <title>Admin Dashboard - LandChain</title>
-    <link rel="icon" type="image/x-icon" href="data:image/x-icon;base64," />
+<head>
+  <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="" />
+  <link rel="stylesheet" as="style" onload="this.rel='stylesheet'"
+    href="https://fonts.googleapis.com/css2?display=swap&amp;family=Manrope%3Awght%40400%3B500%3B700%3B800&amp;family=Noto+Sans%3Awght%40400%3B500%3B700%3B900" />
 
-    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-    <link rel="stylesheet" href="../css/landchain-ui.css" />
-    
-    <!-- Leaflet CSS and JS for free maps -->
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    <!-- Add Chart.js CDN -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  </head>
-  <body>
-    <div class="flex flex-col min-h-screen bg-white" style='font-family: Manrope, "Noto Sans", sans-serif;'>
-      <!-- Header -->
-      <header class="w-full py-5 px-6 bg-white shadow z-10">
-        <div class="max-w-7xl mx-auto flex items-center justify-between">
-          <div class="flex items-center gap-3">
-            <div class="size-8 text-[#53d22c]">
-              <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path fill-rule="evenodd" clip-rule="evenodd" d="M24 4H42V17.3333V30.6667H24V44H6V30.6667V17.3333H24V4Z" fill="currentColor"></path>
-              </svg>
-            </div>
-            <span class="text-2xl font-extrabold text-[#131712] tracking-tight">LandChain Admin</span>
-          </div>
-          <button id="logoutBtn" class="flex items-center gap-3 bg-[#53d22c] text-[#131712] px-5 py-2 rounded-full font-bold text-lg shadow hover:bg-[#44b71f] transition">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a2 2 0 01-2 2H7a2 2 0 01-2-2V7a2 2 0 012-2h4a2 2 0 012 2v1" />
+  <title>Admin Dashboard - LandChain</title>
+  <link rel="icon" type="image/x-icon" href="data:image/x-icon;base64," />
+
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link rel="stylesheet" href="../css/landchain-ui.css" />
+
+  <!-- Leaflet CSS and JS for free maps -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <!-- Add Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+  <div class="flex flex-col min-h-screen bg-white" style='font-family: Manrope, "Noto Sans", sans-serif;'>
+    <!-- Header -->
+    <header class="w-full py-5 px-6 bg-white shadow z-10">
+      <div class="max-w-7xl mx-auto flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="size-8 text-[#53d22c]">
+            <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path fill-rule="evenodd" clip-rule="evenodd" d="M24 4H42V17.3333V30.6667H24V44H6V30.6667V17.3333H24V4Z"
+                fill="currentColor"></path>
             </svg>
-            Logout
-          </button>
+          </div>
+          <span class="text-2xl font-extrabold text-[#131712] tracking-tight">LandChain Admin</span>
         </div>
-      </header>
+        <button id="logoutBtn"
+          class="flex items-center gap-3 bg-[#53d22c] text-[#131712] px-5 py-2 rounded-full font-bold text-lg shadow hover:bg-[#44b71f] transition">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a2 2 0 01-2 2H7a2 2 0 01-2-2V7a2 2 0 012-2h4a2 2 0 012 2v1" />
+          </svg>
+          Logout
+        </button>
+      </div>
+    </header>
 
-      <!-- Main Content with Sidebar -->
-      <div class="flex flex-1 overflow-hidden">
-        <!-- Sidebar -->
-        <div class="w-72 bg-white border-r border-gray-200 flex-shrink-0 overflow-y-auto">
-          <div class="h-full p-4">
-            <div class="flex flex-col gap-4">
-              <!-- Admin Profile -->
-              <div class="flex gap-3 items-center p-4">
-                <div class="bg-[#f1f4f1] rounded-full size-12 flex items-center justify-center">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="currentColor" viewBox="0 0 24 24" class="text-[#6d8566]">
-                    <path d="M12 12c2.761 0 5-2.239 5-5s-2.239-5-5-5-5 2.239-5 5 2.239 5 5 5zm0 2c-3.314 0-10 1.657-10 5v3h20v-3c0-3.343-6.686-5-10-5z"/>
-                  </svg>
-                </div>
-                <div>
-                  <h1 class="text-[#131712] text-base font-medium leading-normal flex items-center">
-                    <span id="adminName">Administrator</span>
-                  </h1>
-                </div>
+    <!-- Main Content with Sidebar -->
+    <div class="flex flex-1 overflow-hidden">
+      <!-- Sidebar -->
+      <div class="w-72 bg-white border-r border-gray-200 flex-shrink-0 overflow-y-auto">
+        <div class="h-full p-4">
+          <div class="flex flex-col gap-4">
+            <!-- Admin Profile -->
+            <div class="flex gap-3 items-center p-4">
+              <div class="bg-[#f1f4f1] rounded-full size-12 flex items-center justify-center">
+                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="currentColor" viewBox="0 0 24 24"
+                  class="text-[#6d8566]">
+                  <path
+                    d="M12 12c2.761 0 5-2.239 5-5s-2.239-5-5-5-5 2.239-5 5 2.239 5 5 5zm0 2c-3.314 0-10 1.657-10 5v3h20v-3c0-3.343-6.686-5-10-5z" />
+                </svg>
               </div>
+              <div>
+                <h1 class="text-[#131712] text-base font-medium leading-normal flex items-center">
+                  <span id="adminName">Administrator</span>
+                </h1>
+              </div>
+            </div>
 
-              <!-- Navigation Links -->
-              <nav class="space-y-1">
-                <a href="#" onclick="showTab('users')" class="flex items-center gap-3 px-4 py-3 text-sm font-medium bg-[#f1f4f1] text-[#53d22c] rounded-lg">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 24 24" class="text-[#53d22c]">
-                    <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
-                  </svg>
-                  Manage Users
-                </a>
-                <a href="#" onclick="showTab('complaints')" class="flex items-center gap-3 px-4 py-3 text-sm font-medium text-gray-700 hover:bg-gray-100 rounded-lg transition-colors">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 24 24" class="text-gray-500">
-                    <path d="M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-7 12h-2v-2h2v2zm0-4h-2V6h2v4z"/>
-                  </svg>
-                  User Complaints
-                </a>
-              </nav>
+            <!-- Navigation Links -->
+            <nav class="space-y-1">
+              <a href="#" onclick="showTab('users')"
+                class="flex items-center gap-3 px-4 py-3 text-sm font-medium bg-[#f1f4f1] text-[#53d22c] rounded-lg">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 24 24"
+                  class="text-[#53d22c]">
+                  <path
+                    d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
+                </svg>
+                Manage Users
+              </a>
+              <a href="#" onclick="showTab('complaints')"
+                class="flex items-center gap-3 px-4 py-3 text-sm font-medium text-gray-700 hover:bg-gray-100 rounded-lg transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 24 24"
+                  class="text-gray-500">
+                  <path
+                    d="M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-7 12h-2v-2h2v2zm0-4h-2V6h2v4z" />
+                </svg>
+                User Complaints
+              </a>
+            </nav>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Content Area -->
+      <div class="flex-1 overflow-y-auto p-6">
+        <div class="max-w-6xl mx-auto">
+          <div class="flex flex-wrap justify-between gap-3 p-4">
+            <div class="flex min-w-72 flex-col gap-3">
+              <p class="text-[#0d141c] tracking-light text-[32px] font-bold leading-tight">Admin Dashboard</p>
+              <p class="text-[#49739c] text-sm font-normal leading-normal">System administration and oversight for the
+                LandChain platform.</p>
             </div>
           </div>
         </div>
-        
-        <!-- Main Content Area -->
-        <div class="flex-1 overflow-y-auto p-6">
-          <div class="max-w-6xl mx-auto">
-            <div class="flex flex-wrap justify-between gap-3 p-4">
-              <div class="flex min-w-72 flex-col gap-3">
-                <p class="text-[#0d141c] tracking-light text-[32px] font-bold leading-tight">Admin Dashboard</p>
-                <p class="text-[#49739c] text-sm font-normal leading-normal">System administration and oversight for the LandChain platform.</p>
-              </div>
+        <div class="flex flex-wrap gap-4 p-4"></div>
+
+        <!-- Tab Navigation -->
+        <div class="bg-white rounded-lg shadow mb-8">
+          <div class="border-b border-gray-200">
+            <nav class="flex space-x-8 px-6">
+              <button onclick="showTab('users')"
+                class="py-4 px-1 border-b-2 border-transparent text-gray-500 hover:text-gray-700 font-medium">
+                Manage Users
+              </button>
+              <button onclick="showTab('complaints')"
+                class="py-4 px-1 border-b-2 border-transparent text-gray-500 hover:text-gray-700 font-medium">
+                User Complaints
+              </button>
+            </nav>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-lg shadow">
+          <!-- Users Tab -->
+          <div id="users" class="tab-content p-6">
+            <div class="flex justify-between items-center mb-4">
+              <h2 class="text-xl font-bold text-gray-800">User Management</h2>
+              <button id="refreshUsersBtn" class="bg-[#53d22c] text-white px-4 py-2 rounded hover:bg-[#44b71f]">
+                Refresh
+              </button>
+            </div>
+            <div id="usersTable" class="overflow-x-auto">
+              <!-- Users table will be loaded here -->
             </div>
           </div>
-          <div class="flex flex-wrap gap-4 p-4"></div>
-          
-          <!-- Tab Navigation -->
-          <div class="bg-white rounded-lg shadow mb-8">
-            <div class="border-b border-gray-200">
-              <nav class="flex space-x-8 px-6">
-                <button onclick="showTab('users')" class="py-4 px-1 border-b-2 border-transparent text-gray-500 hover:text-gray-700 font-medium">
-                  Manage Users
-                </button>
-                <button onclick="showTab('complaints')" class="py-4 px-1 border-b-2 border-transparent text-gray-500 hover:text-gray-700 font-medium">
-                  User Complaints
-                </button>
-              </nav>
+
+          <!-- Complaints Tab -->
+          <div id="complaints" class="tab-content p-6" style="display: none;">
+            <div class="flex justify-between items-center mb-4">
+              <h2 class="text-xl font-bold text-gray-800">User Complaints</h2>
             </div>
-          </div>
-          
-          <div class="bg-white rounded-lg shadow">
-            <!-- Users Tab -->
-            <div id="users" class="tab-content p-6">
-              <div class="flex justify-between items-center mb-4">
-                <h2 class="text-xl font-bold text-gray-800">User Management</h2>
-                <button id="refreshUsersBtn" class="bg-[#53d22c] text-white px-4 py-2 rounded hover:bg-[#44b71f]">
-                  Refresh
-                </button>
-              </div>
-              <div id="usersTable" class="overflow-x-auto">
-                <!-- Users table will be loaded here -->
-              </div>
-            </div>
-            
-            <!-- Complaints Tab -->
-            <div id="complaints" class="tab-content p-6" style="display: none;">
-              <div class="flex justify-between items-center mb-4">
-                <h2 class="text-xl font-bold text-gray-800">User Complaints</h2>
-              </div>
-              <div id="complaintsTable" class="overflow-x-auto">
-                <!-- Complaints table will be loaded here -->
-              </div>
+            <div id="complaintsTable" class="overflow-x-auto">
+              <!-- Complaints table will be loaded here -->
             </div>
           </div>
         </div>
       </div>
     </div>
-    <footer class="text-center text-[#6d8566] text-sm mt-10">
-        &copy; 2025 LandChain. All rights reserved.
-        
-  <script src="../js/script.js"></script>
-  <script src="../js/admin-dashboard.js"></script>
-  <!-- Chart.js Analytics Script -->
-  <script>
-    // Tab functionality
-    function showTab(tabId) {
-      // Hide all tab contents
-      document.querySelectorAll('.tab-content').forEach(tab => {
-        tab.style.display = 'none';
-      });
-      
-      // Remove active class from all sidebar links
-      document.querySelectorAll('nav a').forEach(link => {
-        link.classList.remove('bg-[#f1f4f1]', 'text-[#53d22c]');
-        link.classList.add('text-gray-700', 'hover:bg-gray-100');
-        
-        // Reset icons to gray for non-active items
-        const icon = link.querySelector('svg');
-        if (icon) {
-          icon.classList.remove('text-[#53d22c]');
-          icon.classList.add('text-gray-500');
+  </div>
+  <footer class="text-center text-[#6d8566] text-sm mt-10">
+    &copy; 2025 LandChain. All rights reserved.
+
+    <!-- Blockchain Integration -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/5.7.2/ethers.umd.min.js"></script>
+    <script src="../js/blockchain.js"></script>
+
+    <script src="../js/script.js"></script>
+    <script src="../js/admin-dashboard.js"></script>
+    <!-- Chart.js Analytics Script -->
+    <script>
+      // Tab functionality
+      function showTab(tabId) {
+        // Hide all tab contents
+        document.querySelectorAll('.tab-content').forEach(tab => {
+          tab.style.display = 'none';
+        });
+
+        // Remove active class from all sidebar links
+        document.querySelectorAll('nav a').forEach(link => {
+          link.classList.remove('bg-[#f1f4f1]', 'text-[#53d22c]');
+          link.classList.add('text-gray-700', 'hover:bg-gray-100');
+
+          // Reset icons to gray for non-active items
+          const icon = link.querySelector('svg');
+          if (icon) {
+            icon.classList.remove('text-[#53d22c]');
+            icon.classList.add('text-gray-500');
+          }
+        });
+
+        // Show the selected tab content
+        const selectedTab = document.getElementById(tabId);
+        if (selectedTab) {
+          selectedTab.style.display = 'block';
         }
-      });
-      
-      // Show the selected tab content
-      const selectedTab = document.getElementById(tabId);
-      if (selectedTab) {
-        selectedTab.style.display = 'block';
-      }
-      
-      // Find and highlight the active sidebar link
-      const activeLink = document.querySelector(`nav a[onclick="showTab('${tabId}')"]`);
-      if (activeLink) {
-        activeLink.classList.add('bg-[#f1f4f1]', 'text-[#53d22c]');
-        activeLink.classList.remove('text-gray-700', 'hover:bg-gray-100');
-        
-        // Highlight the icon for active item
-        const activeIcon = activeLink.querySelector('svg');
-        if (activeIcon) {
-          activeIcon.classList.add('text-[#53d22c]');
-          activeIcon.classList.remove('text-gray-500');
+
+        // Find and highlight the active sidebar link
+        const activeLink = document.querySelector(`nav a[onclick="showTab('${tabId}')"]`);
+        if (activeLink) {
+          activeLink.classList.add('bg-[#f1f4f1]', 'text-[#53d22c]');
+          activeLink.classList.remove('text-gray-700', 'hover:bg-gray-100');
+
+          // Highlight the icon for active item
+          const activeIcon = activeLink.querySelector('svg');
+          if (activeIcon) {
+            activeIcon.classList.add('text-[#53d22c]');
+            activeIcon.classList.remove('text-gray-500');
+          }
         }
       }
-    }
-    
-    // Show users tab by default when page loads
-    document.addEventListener('DOMContentLoaded', () => {
-      showTab('users');
-    });
-  </script>
-  <div id="toast"></div>
-  <div id="global-loader" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(255,255,255,0.7);align-items:center;justify-content:center;"><div class="loader"></div></div>
-  </body>
+
+      // Show users tab by default when page loads
+      document.addEventListener('DOMContentLoaded', () => {
+        showTab('users');
+      });
+    </script>
+    <div id="toast"></div>
+    <div id="global-loader"
+      style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(255,255,255,0.7);align-items:center;justify-content:center;">
+      <div class="loader"></div>
+    </div>
+</body>
+
 </html>

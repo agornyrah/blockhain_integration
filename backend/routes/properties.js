@@ -185,6 +185,42 @@ router.post('/:id/approve', requireAuth, (req, res) => {
     });
 });
 
+// --- Update Property Blockchain Info (PATCH) ---
+router.patch('/:id', requireAuth, (req, res) => {
+  const propertyId = req.params.id;
+  const { blockchain_tx_hash, blockchain_land_id, blockchain_status } = req.body;
+
+  // Build dynamic UPDATE query based on provided fields
+  const updates = [];
+  const values = [];
+
+  if (blockchain_tx_hash !== undefined) {
+    updates.push('blockchain_tx_hash = ?');
+    values.push(blockchain_tx_hash);
+  }
+  if (blockchain_land_id !== undefined) {
+    updates.push('blockchain_land_id = ?');
+    values.push(blockchain_land_id);
+  }
+  if (blockchain_status !== undefined) {
+    updates.push('blockchain_status = ?');
+    values.push(blockchain_status);
+  }
+
+  if (updates.length === 0) {
+    return res.status(400).json({ success: false, error: 'No fields to update' });
+  }
+
+  values.push(propertyId);
+  const query = `UPDATE properties SET ${updates.join(', ')} WHERE property_id = ?`;
+
+  db.run(query, values, function (err) {
+    if (err) return res.status(500).json({ success: false, error: err.message });
+    if (this.changes === 0) return res.status(404).json({ success: false, error: 'Property not found' });
+    res.json({ success: true });
+  });
+});
+
 // --- Transfer Property (Owner Only) ---
 router.post('/:id/transfer', requireAuth, (req, res) => {
   const propertyId = req.params.id;
@@ -342,6 +378,7 @@ router.post('/:propertyId/reject', requireAuth, (req, res) => {
 // --- Delete Property (Owner or Commissioner) ---
 router.delete('/:id', requireAuth, (req, res) => {
   const propertyId = req.params.id;
+  const txHash = req.query.tx_hash;
   const user = req.session.user;
 
   // Check if user is authorized (Owner or Commissioner/Admin)
@@ -366,6 +403,9 @@ router.delete('/:id', requireAuth, (req, res) => {
       });
 
       console.log(`Property ${propertyId} deleted by ${user.username} (${user.role})`);
+      if (txHash) {
+        console.log(`Blockchain Unregistration TX: ${txHash}`);
+      }
       res.json({ success: true, message: 'Property permanently deleted' });
     });
   });

@@ -1352,7 +1352,6 @@
               showToast('Initializing Blockchain connection...', 'info');
 
               // Sanitize size to ensure it's a valid number for the smart contract
-              // Extracts the first number found in the string (e.g. "2 acres" -> 2)
               const sizeString = registrationData.size.toString();
               const sizeMatch = sizeString.match(/\d+/);
               const numericSize = sizeMatch ? parseInt(sizeMatch[0]) : 0;
@@ -1363,16 +1362,36 @@
 
               if (txResult.success) {
                 showToast('Property successfully registered on Blockchain!', 'success');
-                console.log("Blockchain TX:", txResult.hash);
+                console.log("Blockchain TX Hash:", txResult.hash);
 
-                // Only redirect on full success
+                // Get the land ID from blockchain
+                const landId = await window.Blockchain.getLandIdByLocation(registrationData.address);
+                
+                // Update the property in database with blockchain info
+                try {
+                  const updateResponse = await fetch(`/api/properties/${result.propertyId}`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                      blockchain_tx_hash: txResult.hash,
+                      blockchain_land_id: landId,
+                      blockchain_status: 'confirmed'
+                    })
+                  });
+                  
+                  if (updateResponse.ok) {
+                    console.log('Blockchain info saved to database');
+                  }
+                } catch (updateError) {
+                  console.error('Failed to save blockchain info:', updateError);
+                }
+
+                // Redirect on success
                 setTimeout(() => {
                   window.location.href = 'user-dashboard.html';
                 }, 2000);
               } else {
                 showToast('Blockchain registration failed: ' + txResult.error, 'error');
-                // Do not redirect, let user see the error
-                // You might want to offer a "Retry Blockchain" button here in the future
               }
             } else {
               console.warn("Blockchain module not loaded");

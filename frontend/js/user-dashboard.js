@@ -132,6 +132,17 @@ async function openPropertyModal(property) {
     document.getElementById('modal-date').textContent = dateRegistered ?
         new Date(dateRegistered).toLocaleDateString() : 'Not available';
 
+    // Handle Blockchain Record
+    const blockchainContainer = document.getElementById('modal-blockchain-container');
+    const blockchainHashElement = document.getElementById('modal-blockchain-hash');
+
+    if (property.blockchain_tx_hash) {
+        blockchainHashElement.innerHTML = renderBlockchainTxHash(property.blockchain_tx_hash);
+        blockchainContainer.classList.remove('hidden');
+    } else {
+        blockchainContainer.classList.add('hidden');
+    }
+
     // Handle enhanced owner details from multi-step form
     let ownerDetails = null;
     try {
@@ -973,6 +984,13 @@ async function deleteProperty(propertyId, status, address) {
                 }
 
                 showToast('Unregistered from blockchain!', 'success');
+
+                // Add tx_hash to delete request if available
+                if (result.hash) {
+                    showToast(`Blockchain TX: ${window.Blockchain.formatTxHash(result.hash)}`, 'info');
+                    // We'll append it to the URL since DELETE bodies are not always supported
+                    propertyId += `?tx_hash=${result.hash}`;
+                }
             }
         }
 

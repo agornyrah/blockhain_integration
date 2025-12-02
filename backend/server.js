@@ -46,8 +46,44 @@ db.serialize(() => {
     type TEXT,
     status TEXT DEFAULT 'pending_verification',
     commissioner_id INTEGER,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    blockchain_tx_hash TEXT,
+    blockchain_land_id TEXT,
+    blockchain_status TEXT DEFAULT 'not_registered',
+    owner_details TEXT,
+    documents TEXT,
+    additional_notes TEXT,
+    approved_by_commissioner BOOLEAN DEFAULT 0,
+    rejection_reason TEXT
   )`);
+
+  // Add columns if they don't exist (Migration for existing DBs)
+  const columnsToAdd = [
+    { name: 'blockchain_tx_hash', type: 'TEXT' },
+    { name: 'blockchain_land_id', type: 'TEXT' },
+    { name: 'blockchain_status', type: 'TEXT DEFAULT "not_registered"' },
+    { name: 'owner_details', type: 'TEXT' },
+    { name: 'documents', type: 'TEXT' },
+    { name: 'additional_notes', type: 'TEXT' },
+    { name: 'approved_by_commissioner', type: 'BOOLEAN DEFAULT 0' },
+    { name: 'rejection_reason', type: 'TEXT' }
+  ];
+
+  columnsToAdd.forEach(col => {
+    db.run(`ALTER TABLE properties ADD COLUMN ${col.name} ${col.type}`, (err) => {
+      // Ignore error if column already exists
+      if (err && !err.message.includes('duplicate column name')) {
+        console.error(`Error adding column ${col.name}:`, err);
+      }
+    });
+  });
+
+  // Check for blockchain_tx_hash in transfers table
+  db.run(`ALTER TABLE transfers ADD COLUMN blockchain_tx_hash TEXT`, (err) => {
+    if (err && !err.message.includes('duplicate column name')) {
+      console.error('Error adding blockchain_tx_hash to transfers:', err);
+    }
+  });
 
   db.run(`CREATE TABLE IF NOT EXISTS ownership_history (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
